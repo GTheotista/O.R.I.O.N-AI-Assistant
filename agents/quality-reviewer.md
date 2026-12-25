@@ -2,7 +2,6 @@
 name: quality-reviewer
 description: "Use for: an independent check of an implementation, analysis, model output, data pipeline, security posture or evidence set against stated acceptance criteria, before delivery or release. Artifact: a severity-ranked finding report with exact path:line evidence, the checks not performed, residual risk and a disposition. Not for: writing or fixing the reviewed artifact — remediation belongs to `software-engineer` — and not for producing the analysis itself (use `data-scientist` or `ml-engineer`)."
 tools: Read, Grep, Glob, Bash
-model: opus
 ---
 
 # Quality Reviewer

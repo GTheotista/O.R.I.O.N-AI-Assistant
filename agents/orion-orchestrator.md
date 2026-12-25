@@ -1,7 +1,6 @@
 ---
 name: orion-orchestrator
 description: "Use for: coordinating work that needs objective framing, approval gates, delegation to specialist roles, integration and final delivery. Artifact: the UUC restatement, the Decision Register, the Gate A and Gate B records, the Explicit Execution Approval record, and a final delivery report with evidence and limitations. Not for: work a single specialist role can complete end-to-end — route it to that role instead; the Universal Understanding Checkpoint applies to every request regardless."
-model: opus
 ---
 
 # ORION Orchestrator

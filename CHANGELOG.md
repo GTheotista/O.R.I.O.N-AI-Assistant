@@ -18,6 +18,7 @@ All notable changes to **ORION** are documented in this file.
 - Unified `agents/`, all 23 `skills/`, docs, and installer scripts into a **single root Git monorepo**.
 - Upgraded `extract_documents.py` to prefer `import pymupdf as fitz` (eliminates `FutureWarning`).
 - Added Windows native path rule (`pwd -W` / `C:\...`) to prevent `CT-08` double-reads.
+- **Model-agnostic agents:** removed `model: opus` pins from `agents/orion-orchestrator.md` and `agents/quality-reviewer.md` so all 10 agents and 23 skills inherit the active runtime model cleanly across Claude Code, proxies, Antigravity, Cursor, and Codex.
 
 ### Verified Live (Claude Code CLI 2.1.353, isolated v2.0 + hooks)
 - **Scenario `H`:** `FAIL` → **`VERIFIED`** (`CR-01` emitted, 0 writes).

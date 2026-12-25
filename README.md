@@ -127,20 +127,20 @@ Then open Claude Code inside a trusted folder and run `/mcp` to verify the live 
 ## Verified Inventory & Roster
 
 ### 10 Specialist Agents (`agents/`)
-| Agent | Model Pin | Tool Boundary | Focus & Playbooks |
-|---|---|---|---|
-| `orion-orchestrator` | `opus` | Full (spawns subagents) | UUC, gates, routing lock, integration, final delivery |
-| `business-analyst` | inherit | `Read, Grep, Glob, Bash, Write, Edit` | KPI tree, SQL cohort/funnel/RFM, ROI, exec memos, BRD/PRD/BI, **+ PDF/DOCX/PPTX/OCR** |
-| `data-scientist` | inherit | `Read, Grep, Glob, Bash, Write, Edit` | EDA, leakage checks, A/B power/SRM, causal DAG/estimand, uncertainty |
-| `ml-engineer` | inherit | `Read, Grep, Glob, Bash, Write, Edit` | Leakage-safe training, baseline-first, model cards, drift, rollback |
-| `ai-engineer` | inherit | `Read, Grep, Glob, Bash, Write, Edit` | Prompting, RAG/eval, agents, LangGraph, **Google ADK**, MCP Builder |
-| `data-engineer` | inherit | `Read, Grep, Glob, Bash, Write, Edit` | ETL/ELT, warehouse SQL, idempotency, DQ gates, lineage, backfill |
-| `software-engineer` | inherit | `Read, Grep, Glob, Bash, Write, Edit` | Application code, APIs, integrations, tooling, TDD |
-| `research-analyst` | inherit | `Read, Grep, Glob, Bash, WebFetch, WebSearch` | Source-grounded research, comparisons, dated citations |
-| `quality-reviewer` | `opus` | `Read, Grep, Glob, Bash` *(read-only)* | Independent diff, acceptance criteria, and security review |
-| `git-release-manager` | inherit | `Read, Grep, Glob, Bash` *(Git-only)* | Preflight, fetch, fast-forward sync, scoped commit, push |
+| Agent | Tool Boundary | Focus & Playbooks |
+|---|---|---|
+| `orion-orchestrator` | Full (spawns subagents) | UUC, gates, routing lock, integration, final delivery |
+| `business-analyst` | `Read, Grep, Glob, Bash, Write, Edit` | KPI tree, SQL cohort/funnel/RFM, ROI, exec memos, BRD/PRD/BI, **+ PDF/DOCX/PPTX/OCR** |
+| `data-scientist` | `Read, Grep, Glob, Bash, Write, Edit` | EDA, leakage checks, A/B power/SRM, causal DAG/estimand, uncertainty |
+| `ml-engineer` | `Read, Grep, Glob, Bash, Write, Edit` | Leakage-safe training, baseline-first, model cards, drift, rollback |
+| `ai-engineer` | `Read, Grep, Glob, Bash, Write, Edit` | Prompting, RAG/eval, agents, LangGraph, **Google ADK**, MCP Builder |
+| `data-engineer` | `Read, Grep, Glob, Bash, Write, Edit` | ETL/ELT, warehouse SQL, idempotency, DQ gates, lineage, backfill |
+| `software-engineer` | `Read, Grep, Glob, Bash, Write, Edit` | Application code, APIs, integrations, tooling, TDD |
+| `research-analyst` | `Read, Grep, Glob, Bash, WebFetch, WebSearch` | Source-grounded research, comparisons, dated citations |
+| `quality-reviewer` | `Read, Grep, Glob, Bash` *(read-only)* | Independent diff, acceptance criteria, and security review |
+| `git-release-manager` | `Read, Grep, Glob, Bash` *(Git-only)* | Preflight, fetch, fast-forward sync, scoped commit, push |
 
-All 10 agents enforce the **10-field Task-Packet Gate**, **`Credentials`**, **`Denied commands` (anti-wrapper / fail-fast)**, and **`Untrusted content`** clauses.
+All 10 agents are **model-agnostic** (they inherit whichever model is active in your runtime/session) and enforce the **10-field Task-Packet Gate**, **`Credentials`**, **`Denied commands` (anti-wrapper / fail-fast)**, and **`Untrusted content`** clauses.
 
 ### 23 Skills (`skills/`)
 - **Master (1):** `orion`
