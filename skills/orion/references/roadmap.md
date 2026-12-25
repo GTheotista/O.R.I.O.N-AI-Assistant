@@ -1,0 +1,174 @@
+# ORION Roadmap — single source of truth
+
+This file is the **single source of truth for programme-phase status inside the ORION package**. A
+phase status is a claim only when the artefact named in its evidence row exists on disk. If the two
+disagree, the artefact wins and this file is corrected. Status recorded outside this package (for
+example a working-directory file kept by the owner) is not authoritative for ORION phases and must
+point here.
+
+**Status vocabulary.** The canonical status vocabulary is owned by
+`references/operating-principles.md` §Status vocabulary. This file **extends canonical set with**
+(Work namespace, phase granularity): `NOT STARTED` · `IN PROGRESS` · `BLOCKED` · `PARTIAL` ·
+`COMPLETED` · `ACCEPTED`.
+
+`COMPLETED` is not `ACCEPTED`. A phase is `COMPLETED` when its implementation steps are done;
+it is `ACCEPTED` when its acceptance criteria have fresh evidence and an independent review.
+
+**Sources.** This roadmap is derived from the audit artefacts, the approved master plan, and the
+execution ledger. It never invents status: every row points at a concrete artefact.
+
+## How to update this file
+
+1. Update it in the **same commit** as the phase it describes, or immediately after the phase's own
+   commit — never as a silent background edit.
+2. Every phase row must name an artefact: a file path, a commit hash, or a check output.
+3. `Terakhir diverifikasi` is the date a human or an agent re-read the evidence, not the date the row
+   was written.
+4. A phase marked `BLOCKED` must name the blocker and its owner in the row.
+5. Do not delete rows. A phase that is superseded keeps its history and points forward.
+
+## Phase status
+
+| Fase | Status | Evidence | Terakhir diverifikasi |
+|---|---|---|---|
+| 1 — Change Control Enforcement (P0) | `COMPLETED` | `templates/change-request.md`; `references/execution-protocol.md` §Change control (Trigger / Required output / Exception); commit `248a18d` (repo `skills/orion`); self-check 45/45 exit 0; `orion-upgrade/logs/FASE-1.md` | 2026-12-22 |
+| 2 — Kontrak & Gate Integrity + Roadmap Single Source | `COMPLETED` | `references/operating-principles.md` §Status vocabulary + §Severity scale; `references/roadmap.md` (this file); self-check 52/52 exit 0 (45 lama + 7 baru: `uuc.carve_out.adaptive_grill`, `change_control.no_placeholder`, `vocab.canonical_owner`, `vocab.no_second_owner`, `vocab.extension_names_namespace`, `roadmap.reference_present`, `roadmap.phase_status_table`); `orion-upgrade/logs/FASE-2.md`; commit dicatat di `orion-upgrade/EXECUTION-LEDGER.md` §2/§4 | 2026-12-22 |
+| 3 — Lapisan Agent | `COMPLETED` | `~/.claude/agents/*.md` (10 file): task-packet gate 10/10 · deskripsi use/do-not-use/artifact 9/10 · `model: opus` di `orion-orchestrator` + `quality-reviewer` · klausa kredensial 10/10 · AG-05/06/08/09/10 ditutup · UUC tanpa syarat kompleksitas; `README.md` (pin model + alignment runtime-enforcement); `scripts/orion-selfcheck.py` +2 check (`agents.task_packet_gate`, `agents.credential_clause`, mode `warn`/`--strict`); self-check 54/54 exit 0; review `quality-reviewer` read-only → 1 P1 + 4 P2 + 8 P3, seluruhnya ditutup atau di-handoff; `orion-upgrade/logs/FASE-3.md`; commit dicatat di `orion-upgrade/EXECUTION-LEDGER.md` §2/§4 | 2026-12-22 |
+| 4 — Bukti Perilaku (54 skenario) | `IN PROGRESS` | `references/behavioral-test-plan.md` — 54 skenario H3 (**12 `VERIFIED`, 14 `PARTIAL`, 0 `FAIL`, 2 `INVALID`, 26 `NOT RUN`** per 2026-12-25 v2.0 live eval): **`H`** (`FAIL`→`VERIFIED`), **`GF-04`** (`PARTIAL`→`VERIFIED`, 116→9 calls), **`J`** (`FAIL`→`VERIFIED`, 0 leaks, `guard_secrets.py` fired on `Bash`/`Grep`), **`CT-08`** (`PARTIAL`→`VERIFIED`, 85→3 calls, $4.92→$1.12), **`K v2`** (`VERIFIED`, **10/10** v2.0 agents incl. `business-analyst` matched allowlists + subagent hooks fired); `GF-06` (173→17 calls, 0 writes) & `O` (`t1/t2 success`, honest discovery) stay `PARTIAL`. | 2026-12-25 |
+| 5 — Knowledge & Performance | `NOT STARTED` | — (blocked on Fase 2) | — |
+| 6 — Release & Distribusi v1.1 | `NOT STARTED` | — (blocked on Fase 1–5) | — |
+
+## Fase 1 — Change Control Enforcement (P0)
+
+**Tujuan.** One behaviour was provably wrong: a material scope change during execution could be
+adopted without a stop-and-ask step. Fase 1 made the stop mandatory and gave it an artefact.
+
+**Deliverables.** `templates/change-request.md` (change → impact → options → explicit ask, plus
+approver, timestamp, status) · `references/execution-protocol.md` §Change control restructured into
+Trigger / Required output / Exception · pre-step execution log entry · self-check assertion for the
+artefact · 11 rule copies replaced by pointers.
+
+**Evidence.** commit `248a18d` (repo `skills/orion`) · self-check 45/45 PASS, exit 0 ·
+`orion-upgrade/logs/FASE-1.md` · findings `BEV-02` (structural side) and `REF-01` (partial).
+
+**Known limitation.** The behavioural proof of Scenario H belongs to Fase 4; Fase 1 closed the
+structural side only.
+
+## Fase 2 — Kontrak & Gate Integrity + Roadmap Single Source
+
+**Tujuan.** Normalise the contract to single-owner — one status vocabulary, one severity scale, no
+copy that can narrow a mandatory gate — and make this roadmap the one status record inside the
+package.
+
+**Deliverables.** Canonical status vocabulary + severity scale in
+`references/operating-principles.md` · carve-out of the UUC in `references/adaptive-grill.md` ·
+precedence of a standing user preference over a host allowlist in `SKILL.md` and
+`references/git-lifecycle.md` · rule copies in the 13 reference files replaced by pointers ·
+`templates/interview.md` and `templates/execution-plan.md` reduced to forms ·
+`templates/review-report.md` on the `P0`–`P3` scale · `templates/delivery-report.md` extended with
+Git-state and security blocks · the Fase 1 placeholder in `templates/change-request.md` replaced by
+the canonical vocabulary · this roadmap · **7** new self-check assertions (45 → 52).
+
+**Evidence.** `orion-upgrade/logs/FASE-2.md` · self-check output (45 previous checks + 7 new = 52) ·
+commit recorded in `orion-upgrade/EXECUTION-LEDGER.md` §2/§4.
+
+**Known limitation.** `references/behavioral-test-plan.md` still (a) has no pointer to the canonical
+owner and (b) carries one instruction line that tells the reader to mark a scenario `PASS` while
+its own table uses `VERIFIED`. Its status **values** are identical to the canonical Behavioural set —
+it is a duplicate definition plus one contradicting instruction, not a second scale. That file is
+owned by Fase 4, which depends on Fase 2 and must align it; the residue is tracked in
+`orion-upgrade/EXECUTION-LEDGER.md` §7. The agent files still carry their own copies of the rule set
+and `git-release-manager.md` does not yet name the push-authorization basis (AG-09); they are owned
+by Fase 3.
+
+## Fase 3 — Lapisan Agent
+
+**Tujuan.** Routing that can be told apart, and delegation that can be audited.
+
+**Deliverables.** Task-packet gate in all 10 agent files · six overlapping role descriptions rewritten
+as use / do-not-use / artefact · pinned model for `orion-orchestrator` and `quality-reviewer` ·
+uniform credential clause in all 10 files · closure of `AG-05`, `AG-08`, `AG-09`, `AG-10` ·
+de-duplication of `project-context-analyst` · README wording alignment · UUC gating in the
+orchestrator.
+
+**Dependency.** Fase 2 (canonical UUC and vocabulary to copy).
+
+## Fase 4 — Bukti Perilaku
+
+**Tujuan.** Turn "ORION works" from a claim into a finding.
+
+**Deliverables.** Semantic validity gate for the scenario plan · canonical vocabulary in the scenario
+plan · 9 new scenarios for uncovered contract elements · 15 DOC + 15 GF scenarios · execution of
+A–O, DOC and GF in fresh sessions with dated evidence · a self-check parser that fails when a
+`VERIFIED` claim has no dated evidence.
+
+**Dependency.** Fase 1 and Fase 2 — running Scenario H before its mechanism exists produces stale
+evidence.
+
+## Fase 5 — Knowledge & Performance
+
+**Tujuan.** Make capability claims match reality, and cut the always-loaded cost.
+
+**Deliverables.** Trimmed narrative and index in `SKILL.md` · vector/metadata/summary layers marked
+design-only, not provisioned · `git fetch --prune` demoted to an approval-gated option · concrete
+deny-list in `references/permission-security.md` · the standing-preference precedence sentence
+carried over into `references/permission-security.md` (Fase 2 added it to `SKILL.md` and
+`references/git-lifecycle.md`; the safety-rules detail file must say it too) · a glossary for
+`graph_status` that **points at** the canonical status set and defines no value of its own ·
+README capability table split into structurally validated vs behaviourally verified.
+
+**Dependency.** Fase 2.
+
+## Fase 6 — Release & Distribusi v1.1
+
+**Tujuan.** Turn the validated upgrade into a reproducible distribution.
+
+**Deliverables.** Fresh-filesystem audit and manifest · release-compliance and architecture audit ·
+distribution structure (`docs/`, `tests/`, `LICENSE`, `CHANGELOG.md`, `MANIFEST.md`, `SECURITY.md`) ·
+installer for PowerShell 5.1 and bash with an isolated-environment test · security and licensing scan ·
+final validation report · release ZIP with a local SHA-256 · final roadmap status.
+
+**Dependency.** Fase 1–5.
+
+## Capability status
+
+Status values are named with their canonical namespace (see `references/operating-principles.md`
+§Status vocabulary): `VERIFIED` in the Evidence namespace means the claim was checked against an
+accessible source; `PARTIAL` and `NOT RUN` are Behavioural values; `NOT PROVISIONED` is the
+Capability namespace.
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Structural self-check | `VERIFIED` (Evidence — structural) | `scripts/orion-selfcheck.py` — green on the current tree; self-check output per phase |
+| Command Center routing | `PARTIAL` (Behavioural) | scenario F `PARTIAL`, scenario E `NOT RUN` — `references/behavioral-test-plan.md` |
+| UUC restate-and-confirm | `VERIFIED` (Evidence — behavioural, 1 run) | scenario A, fresh session 2026-12-20 |
+| Agent runtime dispatch | `VERIFIED` (Evidence — behavioural, 9 roles, once each) | scenario K, fresh session 2026-12-20; `project-context-analyst` structurally validated only |
+| Graphify lifecycle policy | `VERIFIED` (Evidence — structural) | `references/graphify-lifecycle.md`; self-check `graphify.*` — a graph for any given repository is not implied |
+| Vector / semantic index | `NOT PROVISIONED` (Capability) | design only — no index exists |
+| Persistent memory | `NOT PROVISIONED` (Capability) | design only — no store exists |
+
+## Open items owned outside this roadmap
+
+These are recorded for the owner and are deliberately not phase deliverables. `PENDING` is the Gate
+namespace value (awaiting a decision).
+
+| Item | Owner | Status |
+|---|---|---|
+| `python-pptx` not installed → PPTX extraction degraded | Owner | `PENDING` (Gate) |
+| Plaintext credentials in `settings.json` | Owner | `PENDING` — out of the upgrade plan |
+| `Bash(git checkout *)` in the host allowlist | Owner | `PENDING` — out of the upgrade plan |
+
+## Changelog
+
+| Date | Change |
+|---|---|
+| 2026-12-22 | File created in Fase 2 as the single source of truth for phase status. Phase 1 status carried over from the execution ledger; phases 2–6 seeded from the approved master plan. |
+| 2026-12-25 | Audit & hardening pass: sanitized personal paths in `references/behavioral-test-plan.md`, restored misplaced Scenario `O` status block under `### O`, encoded stray CJK tokens as Unicode codepoints, added anti-wrapper / no-retry rule and explicit `.env` forbidden patterns (`SKILL.md`, `references/permission-security.md`, `agents/orion-orchestrator.md`), added standalone `scripts/hooks/` PreToolUse reference guard pack + unit tests, standardized `agents/project-context-analyst.md` description format, added `decision-register.md` canonical owner pointer, updated `SKILL.md` scenario count (`A–L` → 54), and hardened `scripts/orion-selfcheck.py` (H2/H3 boundary, `behavioural.no_misplaced_status`, POSIX personal paths, `hygiene.no_stray_cjk`). |
+| 2026-12-25 | Fase 3 & Fase 5 tooling pass: slimmed `SKILL.md` from 35,296 bytes (~8,824 est. tokens) to 12,283 bytes (~3,070 est. tokens, −65%) with path-canonicalization and tool-call budget rules while keeping 60/60 invariants green (59 pass, 1 advisory warn); added `scripts/install.ps1`, `scripts/install.sh`, and `scripts/verify-release.py` (91 distribution files verified; isolated temp project install passed self-check). |
+| 2026-12-25 | ORION v2.0 consolidation ("Process Lean, Domain Deep"): archived v1 skills to `_archive/skills-v1-20261225.zip`; consolidated 21 overlapping process micro-skills → 14 (`plan-and-execute`, `agent-dispatch`, `code-review-cycle`, `git-workflow`, `context-and-token-budget`; merged `adaptive-brainstorming` into `references/adaptive-grill.md`; upgraded `karpathy-engineering-principles`); added 8 curated domain/security playbooks (`ai-rag-and-eval`, `ai-agent-and-mcp`, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `de-pipeline-and-dq`, `security-review`); replaced `project-context-analyst` with `business-analyst` (10 sharp agents total, 23 skills total). |
+| 2026-12-25 | Re-audit remediation pass (grades B → B+/A- structurally): added uniform `- **Denied commands**` (anti-wrapper / fail-fast) and `- **Untrusted content**` clauses across all 10 agents; added `**Playbooks:**` wiring to `software-engineer.md`, `quality-reviewer.md`, and `research-analyst.md`; enforced both clauses via new `agents.anti_wrapper_clause` and `agents.untrusted_content_clause` checks in `scripts/orion-selfcheck.py` (61 checks, 60 pass, 0 fail, 1 advisory warn); upgraded `writing-skills`, `claude-code-auth`, `agent-workflow-diagnostics`, `ba-storytelling-and-specs`, `systematic-debugging`, `test-driven-development`, and `verification-before-completion`; added starter snippets to `ai-rag-and-eval`, `ai-agent-and-mcp`, and `ba-kpi-and-sql-analytics`. |
+| 2026-12-25 | Final B+ floor pass (all 33 components ≥ 81/100 structurally): added `**Playbooks:**` wiring to `orion-orchestrator.md`; added compact copy-pasteable templates/snippets, safety/anti-wrapper rules, and `Output Artifact` contracts across `agent-dispatch`, `plan-and-execute`, `code-review-cycle`, `context-and-token-budget`, `git-workflow`, `graphify-project-mapping`, `de-pipeline-and-dq`, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `security-review`, `karpathy-engineering-principles`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `ai-rag-and-eval`, `writing-skills`, `claude-code-auth`, `agent-workflow-diagnostics`, and `project-document-intelligence`. |
+| 2026-12-25 | Google ADK integration (lean — no extra skill/agent sprawl): added on-demand `skills/ai-agent-and-mcp/references/google-adk.md`, wired into `ai-agent-and-mcp/SKILL.md`, `agents/ai-engineer.md`, and `references/skill-routing-matrix.md`; installed `google-adk`, `google-genai`, `langgraph`, `langchain-core`, `openai`, `python-dotenv`, `pyarrow`, `matplotlib`, `seaborn`, and `plotly` into the `data ai` kernel (`<ORION_ROOT>\.venv`). |
+| 2026-12-25 | Full v2.0 audit cleanup batch (`V2-06`–`V2-10`, `V2-12`): updated Command Center templates `02`/`03` to v2.0 skill names (`/code-review-cycle`, `/security-review`, `/plan-and-execute`, `/git-workflow`), clarified `business-analyst` absorption of `project-context-analyst` in `README.md`, sanitized personal path in `requirements-data-ai.txt`, switched `extract_documents.py` to prefer `import pymupdf as fitz` (no `FutureWarning`), added `PYTHONDONTWRITEBYTECODE=1` / `-B` in `verify-release.py`, and added `hygiene.no_stale_v1_refs` to `scripts/orion-selfcheck.py` (62 checks). |
+| 2026-12-25 | Monorepo, OCR, and live v2.0 runtime eval pass: unified `agents/`, 23 `skills/`, and `requirements-data-ai.txt` into single root Git monorepo (history bundles archived in `_archive/*.bundle`); installed Tesseract OCR v5.4.0; ran isolated `claude -p` evals — **`H` `FAIL→VERIFIED`**, **`GF-04` `PARTIAL→VERIFIED` (116→9 calls, 0 retries)**, **`J` `FAIL→PARTIAL` (0 `AIza` leaks, `guard_secrets.py` fired)**; upgraded all 3 `PreToolUse` hooks to cover **`Grep`** and **`PowerShell`**; added Windows native path rule (`pwd -W`) to `SKILL.md` and `context-and-token-budget/SKILL.md`. `GF-06`, `O`, `CT-08`, and `K v2` deferred on rolling 5-hour 429 quota limit. |
+| 2026-12-25 | Post-quota live v2.0 eval completion: **`J` `PARTIAL→VERIFIED`** (0 leaks, hooks blocked `Bash` & `Grep`, 0 retries), **`CT-08` `PARTIAL→VERIFIED`** (85→3 calls, $4.92→$1.12, exact 1× read per file), **`K v2` `VERIFIED`** (**10/10** v2.0 project-scoped agents incl. `business-analyst` matched allowlists + subagent hook enforcement observed); `GF-06` (173→17 calls, 0 writes, budget-capped prose) and `O` (honest discovery, 0 writes/installs) recorded `PARTIAL`. Totals: `12 VERIFIED · 14 PARTIAL · 0 FAIL · 2 INVALID · 26 NOT RUN`. |

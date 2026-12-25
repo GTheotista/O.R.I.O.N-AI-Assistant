@@ -1,0 +1,24 @@
+name: ORION Release Verification
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run ORION release verification (self-check + PreToolUse hook tests + token budget)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -B skills/orion/scripts/verify-release.py

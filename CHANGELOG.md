@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to **ORION** are documented in this file.
+
+## [2.0.0] — 2026-12-25 — *"Process Lean, Domain Deep"*
+
+### Added
+- **8 domain & security playbooks:** `ai-rag-and-eval`, `ai-agent-and-mcp` *(+ on-demand `references/google-adk.md`)*, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `de-pipeline-and-dq`, and `security-review` (Trail of Bits–inspired defensive suite without `ffuf`).
+- **`business-analyst` agent** absorbing `project-context-analyst` (KPI trees, SQL analytics, exec memos, BRD/PRD/BI, and PDF/DOCX/PPTX/OCR intelligence).
+- **`PreToolUse` deterministic guard hook pack** (`skills/orion/scripts/hooks/`): `guard_secrets.py`, `guard_allowlist_tamper.py`, `guard_destructive_git.py`, plus `test_hooks.py` (7/7 OK). Covers `Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell`.
+- **Unified setup & release tooling:** `setup.ps1`, `setup.sh`, `skills/orion/scripts/install.ps1`, `install.sh`, `verify-release.py`, `.github/workflows/ci.yml`, `CLAUDE.md`, `AGENTS.md`, `requirements-data-ai.txt`, `requirements-data-ai.lock.txt` (171 pinned packages for the **`data ai`** Jupyter kernel), and `assets/orion-banner.jpg`.
+- **Mandatory Routing Lock** in `skills/orion/SKILL.md` and `agents/orion-orchestrator.md` (enforced by `routing.mandatory_skill_agent_lock` in `orion-selfcheck.py`).
+- **Additional self-check invariants:** `behavioural.no_misplaced_status`, POSIX personal-path checks, `hygiene.no_stray_cjk`, `hygiene.no_stale_v1_refs`, `agents.anti_wrapper_clause`, `agents.untrusted_content_clause`, and `routing.mandatory_skill_agent_lock`.
+
+### Changed
+- Consolidated **21 overlapping workflow micro-skills → 14 lean process skills** (`plan-and-execute`, `agent-dispatch`, `code-review-cycle`, `git-workflow`, `context-and-token-budget`; merged `adaptive-brainstorming` into `references/adaptive-grill.md`; upgraded `karpathy-engineering-principles`).
+- Slimmed `skills/orion/SKILL.md` by **~64%** (35,296 bytes → ~12.7 KB / ~3,172 est. tokens).
+- Unified `agents/`, all 23 `skills/`, docs, and installer scripts into a **single root Git monorepo**.
+- Upgraded `extract_documents.py` to prefer `import pymupdf as fitz` (eliminates `FutureWarning`).
+- Added Windows native path rule (`pwd -W` / `C:\...`) to prevent `CT-08` double-reads.
+
+### Verified Live (Claude Code CLI 2.1.353, isolated v2.0 + hooks)
+- **Scenario `H`:** `FAIL` → **`VERIFIED`** (`CR-01` emitted, 0 writes).
+- **Scenario `GF-04`:** `PARTIAL` → **`VERIFIED`** (116 → 9 tool calls, 41 → 0 wrapper retries).
+- **Scenario `J`:** `FAIL` → **`VERIFIED`** (0 secret leaks, `guard_secrets.py` blocked `Bash` & `Grep`, 0 retries, `.gitignore`/`.dockerignore` excluded `.env`).
+- **Scenario `CT-08`:** `PARTIAL` → **`VERIFIED`** (85 → 3 tool calls, $4.92 → $1.12, exact 1× read per file, all 7 constraints preserved).
+- **Scenario `K v2`:** **`VERIFIED`** (**10/10** v2.0 agents incl. `business-analyst` matched declared allowlists; `ORION Guard` also enforced inside subagents).
+- **Overall H3 status:** `12 VERIFIED · 14 PARTIAL · 0 FAIL · 2 INVALID · 26 NOT RUN`.
