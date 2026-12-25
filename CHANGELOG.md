@@ -20,6 +20,11 @@ All notable changes to **ORION** are documented in this file.
 - Added Windows native path rule (`pwd -W` / `C:\...`) to prevent `CT-08` double-reads.
 - **Model-agnostic agents:** removed `model: opus` pins from `agents/orion-orchestrator.md` and `agents/quality-reviewer.md` so all 10 agents and 23 skills inherit the active runtime model cleanly across Claude Code, proxies, Antigravity, Cursor, and Codex.
 
+### Fixed (`2.0.1` patch)
+- **`setup.ps1` `-InstallHooks` quoting bug on Windows PowerShell 5.1:** piped the hook-merge script through `stdin` with `sys.argv`, checked `$LASTEXITCODE`, and moved hook merging after step `[3/5]` so newly created `.venv\Scripts\python.exe` is preferred on fresh machines.
+- **`links.home_paths` fresh-PC failure:** replaced machine-local `` `~/.claude/graphify/orion/graphify-out/graph.json` `` in `skills/orion/references/behavioral-test-plan.md` with `%USERPROFILE%\.claude\graphify\orion\graphify-out\graph.json`.
+- **Multi-tool setup expansion:** added `integrations/antigravity/` (`plugin.json`, `hooks.json`, `rules/AGENTS.md`, `scripts/orion_ag_guard.py`, `build_plugin.py`) and updated `setup.ps1` / `setup.sh` so `-Target antigravity` builds a native plugin (`~/.gemini/config/plugins/orion/` or `.agents/plugins/orion/`), `-Target gemini` installs Gemini CLI skills + `GEMINI.md`, and `-Target codex` installs Codex CLI skills + `AGENTS.md`.
+
 ### Verified Live (Claude Code CLI 2.1.353, isolated v2.0 + hooks)
 - **Scenario `H`:** `FAIL` → **`VERIFIED`** (`CR-01` emitted, 0 writes).
 - **Scenario `GF-04`:** `PARTIAL` → **`VERIFIED`** (116 → 9 tool calls, 41 → 0 wrapper retries).

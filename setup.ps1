@@ -22,7 +22,7 @@ param(
     [ValidateSet("global", "project")]
     [string]$Scope = "global",
 
-    [ValidateSet("claude", "cursor", "codex", "antigravity", "all")]
+    [ValidateSet("claude", "antigravity", "gemini", "codex", "cursor", "all")]
     [string]$Target = "claude",
 
     [string]$TargetDir = "",
@@ -79,6 +79,8 @@ Write-Host "  InstallApps  : $InstallApps"
 Write-Host "  DryRun       : $DryRun"
 Write-Host ""
 
+$deferHooks = $false
+$deferHooks = ($Target -in @("claude", "all")) -and $InstallHooks
 # 1. Claude Code skills + agents
 if ($Target -in @("claude", "all")) {
     Write-Host "[1/5] Installing ORION v2.0 into Claude Code ($ClaudeDir)..."
@@ -119,64 +121,18 @@ if ($Target -in @("claude", "all")) {
     }
 
     if ($InstallHooks) {
-        Write-Host "  Configuring PreToolUse safety hooks..."
-        $settingsPath = Join-Path $ClaudeDir "settings.json"
-        $hooksDir = Join-Path $ClaudeDir "skills\orion\scripts\hooks"
-        $pyForHooks = Join-Path $RepoRoot ".venv\Scripts\python.exe"
-        if (-not (Test-Path $pyForHooks)) { $pyForHooks = "python" }
-
-        if ($DryRun) {
-            Write-Host "  [MERGE-HOOKS] $settingsPath (matcher: Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell)"
-            Write-Host "  [PYTHON]      $pyForHooks"
-        } else {
-            if (Test-Path $settingsPath) {
-                $bakParent = Join-Path $BackupDir "settings"
-                New-Item -ItemType Directory -Force -Path $bakParent | Out-Null
-                Copy-Item $settingsPath (Join-Path $bakParent "settings.json.bak") -Force
-            }
-            $pyCode = @"
-import json, pathlib
-sp = pathlib.Path(r'$settingsPath')
-hooks_dir = pathlib.Path(r'$hooksDir')
-py = r'$pyForHooks'
-data = json.loads(sp.read_text(encoding='utf-8')) if sp.exists() else {}
-new_entries = [
-    {
-        'matcher': 'Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell',
-        'hooks': [
-            {'type': 'command', 'command': f'"{py}" -B "{hooks_dir / "guard_secrets.py"}"'},
-            {'type': 'command', 'command': f'"{py}" -B "{hooks_dir / "guard_allowlist_tamper.py"}"'},
-        ],
-    },
-    {
-        'matcher': 'Bash|PowerShell',
-        'hooks': [
-            {'type': 'command', 'command': f'"{py}" -B "{hooks_dir / "guard_destructive_git.py"}"'},
-        ],
-    },
-]
-hooks = data.setdefault('hooks', {})
-pre = hooks.setdefault('PreToolUse', [])
-pre = [e for e in pre if 'guard_secrets.py' not in json.dumps(e) and 'guard_allowlist_tamper.py' not in json.dumps(e) and 'guard_destructive_git.py' not in json.dumps(e)]
-pre.extend(new_entries)
-hooks['PreToolUse'] = pre
-sp.parent.mkdir(parents=True, exist_ok=True)
-sp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-print('  [HOOKS-UPDATED]', sp)
-"@
-            & $pyForHooks -B -c $pyCode
-        }
+        Write-Host "  (PreToolUse safety hooks will be merged after step [3/5].)"
     } else {
         Write-Host "  Note: PreToolUse hooks NOT auto-enabled (pass -InstallHooks to merge safely into settings.json)."
     }
 }
 
-# 2. Portable bootstraps for Cursor / Codex / Antigravity
+# 2. Portable bootstraps for Antigravity / Gemini CLI / Codex CLI / Cursor
 $BootstrapContent = @"
 # ORION v2.0 — Mandatory Routing Rules
 
 When the user invokes ``/orion`` or works in this repository with ORION active:
-1. Read ``skills/orion/SKILL.md`` first (or global ``~/.claude/skills/orion/SKILL.md``).
+1. Read ``skills/orion/SKILL.md`` first (global: ``~/.claude/skills/orion/SKILL.md``, ``~/.gemini/skills/orion/SKILL.md``, or ``~/.codex/skills/orion/SKILL.md``).
 2. Always run the Universal Understanding Checkpoint (Understand -> Restate -> Confirm -> Wait).
 3. **Mandatory routing lock:** never fall back silently to bare default model behavior. Load the matching skill ``SKILL.md`` and dispatch the matching specialist agent (``business-analyst``, ``data-scientist``, ``ml-engineer``, ``ai-engineer``, ``data-engineer``, ``software-engineer``, ``research-analyst``, ``quality-reviewer``, ``git-release-manager``) with all 10 task-packet fields — or disclose ``Dispatch unavailable — applying <agent> contract inline``.
 4. Respect Gate A, Gate B, Explicit Execution Approval, and mandatory ``Change Request`` stops on mid-execution scope changes.
@@ -196,8 +152,21 @@ if ($Target -in @("cursor", "all")) {
 }
 
 if ($Target -in @("codex", "all")) {
+    $codexSkills = Join-Path $BaseDir ".codex\skills"
     $agentsMdPath = Join-Path $BaseDir "AGENTS.md"
-    Write-Host "[2/5] Codex / generic AGENTS.md bootstrap -> $agentsMdPath"
+    Write-Host "[2/5] Codex CLI skills -> $codexSkills"
+    Get-ChildItem -Path $SrcSkills -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } | ForEach-Object {
+        $dst = Join-Path $codexSkills $_.Name
+        if ($DryRun) {
+            Write-Host "  [COPY] $dst"
+        } else {
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            Get-ChildItem -Path $_.FullName -Force | Where-Object { $_.Name -ne ".git" -and $_.Name -ne "__pycache__" } | ForEach-Object {
+                Copy-Item -Path $_.FullName -Destination $dst -Recurse -Force
+            }
+        }
+    }
+    Write-Host "[2/5] Codex CLI AGENTS.md bootstrap -> $agentsMdPath"
     if ($DryRun) {
         Write-Host "  [WRITE-IF-ABSENT] $agentsMdPath"
     } elseif (-not (Test-Path $agentsMdPath)) {
@@ -207,11 +176,12 @@ if ($Target -in @("codex", "all")) {
     }
 }
 
-if ($Target -in @("antigravity", "all")) {
-    $agSkills = if ($Scope -eq "global") { Join-Path $HOME ".gemini\antigravity\skills" } else { Join-Path $BaseDir ".agent\skills" }
-    Write-Host "[2/5] Antigravity skills -> $agSkills"
+if ($Target -in @("gemini", "all")) {
+    $geminiSkills = Join-Path $BaseDir ".gemini\skills"
+    $geminiMdPath = if ($Scope -eq "global") { Join-Path $BaseDir ".gemini\GEMINI.md" } else { Join-Path $BaseDir "GEMINI.md" }
+    Write-Host "[2/5] Gemini CLI skills -> $geminiSkills"
     Get-ChildItem -Path $SrcSkills -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } | ForEach-Object {
-        $dst = Join-Path $agSkills $_.Name
+        $dst = Join-Path $geminiSkills $_.Name
         if ($DryRun) {
             Write-Host "  [COPY] $dst"
         } else {
@@ -219,6 +189,32 @@ if ($Target -in @("antigravity", "all")) {
             Get-ChildItem -Path $_.FullName -Force | Where-Object { $_.Name -ne ".git" -and $_.Name -ne "__pycache__" } | ForEach-Object {
                 Copy-Item -Path $_.FullName -Destination $dst -Recurse -Force
             }
+        }
+    }
+    Write-Host "[2/5] Gemini CLI GEMINI.md bootstrap -> $geminiMdPath"
+    if ($DryRun) {
+        Write-Host "  [WRITE-IF-ABSENT] $geminiMdPath"
+    } elseif (-not (Test-Path $geminiMdPath)) {
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $geminiMdPath) | Out-Null
+        $BootstrapContent | Set-Content -Path $geminiMdPath -Encoding UTF8
+    } else {
+        Write-Host "  [SKIP] $geminiMdPath already exists (not overwritten)."
+    }
+}
+
+if ($Target -in @("antigravity", "all")) {
+    $agPluginDir = if ($Scope -eq "global") { Join-Path $HOME ".gemini\config\plugins\orion" } else { Join-Path $BaseDir ".agents\plugins\orion" }
+    $builder = Join-Path $RepoRoot "integrations\antigravity\build_plugin.py"
+    $pyTool = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+    if (-not (Test-Path $pyTool)) { $pyTool = "python" }
+    Write-Host "[2/5] Antigravity plugin -> $agPluginDir"
+    if ($DryRun) {
+        Write-Host "  [BUILD-PLUGIN] $pyTool -B $builder --dest $agPluginDir (23 skills, 10 agents, rules, hooks)"
+    } else {
+        $agBackup = Join-Path $BackupDir "antigravity-plugin"
+        & $pyTool -B $builder --dest $agPluginDir --backup-root $agBackup
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to build Antigravity plugin at '$agPluginDir' (exit $LASTEXITCODE)."
         }
     }
 }
@@ -256,6 +252,65 @@ if ($InstallEnv) {
     }
 } else {
     Write-Host "[3/5] Skipped Python 'data ai' kernel setup (pass -InstallEnv to install)."
+}
+
+# 3b. Merge PreToolUse safety hooks AFTER .venv creation so hooks prefer the repo venv Python
+if ($deferHooks) {
+    Write-Host "  Configuring PreToolUse safety hooks..."
+    $settingsPath = Join-Path $ClaudeDir "settings.json"
+    $hooksDir = Join-Path $ClaudeDir "skills\orion\scripts\hooks"
+    $pyForHooks = Join-Path $RepoRoot ".venv\Scripts\python.exe"
+    if (-not (Test-Path $pyForHooks)) { $pyForHooks = "python" }
+
+    if ($DryRun) {
+        Write-Host "  [MERGE-HOOKS] $settingsPath (matcher: Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell)"
+        Write-Host "  [PYTHON]      $pyForHooks"
+    } else {
+        if (Test-Path $settingsPath) {
+            $bakParent = Join-Path $BackupDir "settings"
+            New-Item -ItemType Directory -Force -Path $bakParent | Out-Null
+            Copy-Item $settingsPath (Join-Path $bakParent "settings.json.bak") -Force
+        }
+        $pyCode = @'
+import json, pathlib, sys
+sp = pathlib.Path(sys.argv[1])
+hooks_dir = pathlib.Path(sys.argv[2])
+py = sys.argv[3]
+data = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
+new_entries = [
+    {
+        "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell",
+        "hooks": [
+            {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_secrets.py"}"'},
+            {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_allowlist_tamper.py"}"'},
+        ],
+    },
+    {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+            {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_destructive_git.py"}"'},
+        ],
+    },
+]
+hooks = data.setdefault("hooks", {})
+pre = hooks.get("PreToolUse", [])
+pre = [
+    e for e in pre
+    if "guard_secrets.py" not in json.dumps(e)
+    and "guard_allowlist_tamper.py" not in json.dumps(e)
+    and "guard_destructive_git.py" not in json.dumps(e)
+]
+pre.extend(new_entries)
+hooks["PreToolUse"] = pre
+sp.parent.mkdir(parents=True, exist_ok=True)
+sp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+print("  [HOOKS-UPDATED]", sp)
+'@
+        $pyCode | & $pyForHooks -B - $settingsPath $hooksDir $pyForHooks
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to merge PreToolUse hooks into '$settingsPath' (exit $LASTEXITCODE)."
+        }
+    }
 }
 
 # 4. Supporting CLI apps (Tesseract OCR, Graphify probe)

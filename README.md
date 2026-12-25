@@ -77,7 +77,7 @@ bash ./setup.sh --scope global --clean-legacy --install-hooks --install-env --in
 | Flag (PowerShell / bash) | What it does |
 |---|---|
 | `-Scope global\|project` / `--scope` | Install into `~/.claude/` (global) or `<TargetDir>/.claude/` (project) |
-| `-Target claude\|cursor\|codex\|antigravity\|all` / `--target` | Install for Claude Code, or also write bootstrap rules for Cursor (`.cursor/rules/orion.mdc`), Codex/generic (`AGENTS.md`), and Antigravity |
+| `-Target claude\|antigravity\|gemini\|codex\|cursor\|all` / `--target` | Install for Claude Code, **Antigravity plugin**, **Gemini CLI**, **Codex CLI**, Cursor, or all targets at once |
 | `-CleanLegacy` / `--clean-legacy` | Moves superseded v1 skills & `project-context-analyst.md` into a timestamped backup folder (never permanently deletes) |
 | `-InstallHooks` / `--install-hooks` | Safely merges the 3 `PreToolUse` safety hooks into `settings.json` after creating a backup (preserves existing keys) |
 | `-InstallEnv` / `--install-env` | Creates `.venv` (prefers `uv`), installs pinned `requirements-data-ai.lock.txt`, and registers Jupyter kernel **`data ai`** |
@@ -92,9 +92,10 @@ bash ./setup.sh --scope global --clean-legacy --install-hooks --install-env --in
 | Tool | Support | How It Loads ORION |
 |---|---|---|
 | **Claude Code CLI / IDE** | **Full native** | 23 skills in `.claude/skills/`, 10 agents in `.claude/agents/`, `PreToolUse` hooks in `settings.json`, plus `CLAUDE.md` bootstrap |
+| **Antigravity** | **Native plugin** | `-Target antigravity` builds a toggleable plugin (`integrations/antigravity/build_plugin.py`) at `~/.gemini/config/plugins/orion/` (global) or `<project>/.agents/plugins/orion/` (project) with 23 skills, 10 adapted subagents, `rules/AGENTS.md`, and `PreToolUse` `hooks.json` |
+| **Gemini CLI** | Skills + `GEMINI.md` | `-Target gemini` copies 23 skills to `~/.gemini/skills/` (or `<project>/.gemini/skills/`) and creates `GEMINI.md` if absent |
+| **Codex CLI** | Skills + `AGENTS.md` | `-Target codex` copies 23 skills to `~/.codex/skills/` (or `<project>/.codex/skills/`) and creates `AGENTS.md` if absent |
 | **Cursor** | Bootstrap rule | `-Target cursor` writes `.cursor/rules/orion.mdc` pointing to ORION skills, agents, and mandatory routing lock |
-| **Codex / Gemini CLI / Generic** | `AGENTS.md` | `-Target codex` writes `AGENTS.md` (already included at repo root) |
-| **Antigravity** | Skills copy | `-Target antigravity` copies all 23 skills to `~/.gemini/antigravity/skills/` (global) or `<project>/.agent/skills/` (project) |
 
 > **Keeping `/orion` Active (Never Bare Default Model):**
 > 1. Always keep `CLAUDE.md` (for Claude Code) or `AGENTS.md` (for other tools) in your repo root so the session reads the **Mandatory Routing Lock**.
