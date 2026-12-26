@@ -225,6 +225,8 @@ Stack Anda: **AI Engineer + Data Scientist**, membangun **MLOps**, **Google ADK 
 | Git | `git-workflow` + `git-release-manager` | preflight, scoped commit, push, branch finish |
 | Dokumen | `project-document-intelligence` | PDF/DOCX/PPTX → Context Brief + RTM |
 | Exec memo / BRD / BI spec | `ba-storytelling-and-specs` | SCQA/Pyramid, ROI, dashboard spec |
+| **Perencanaan & Gate B** | **`plan-and-execute`** (skill) + `references/planning-protocol.md` | skill utuh dengan spec anchor ke `D-xxx`, target path R/W, verification check, risk & rollback, pre-step log, stop-on-drift → Change Request; `templates/execution-plan.md` sebagai form |
+| **Objective discovery** | **`references/adaptive-grill.md`** (protokol, **bukan skill**) + `references/design-tree-decision-frontier.md` + `templates/interview.md` | objective-first rule (wajib), klasifikasi SIMPLE/MEDIUM/COMPLEX, 11 grill rules, Design Tree `D0`, Decision Frontier, question quality; **sengaja bukan skill** karena objective harus ada sebelum skill dipilih (routing matrix aturan 7) |
 
 ### 3.2 Yang benar-benar belum ada — scan keyword `skills/` + `agents/`
 
@@ -1360,6 +1362,7 @@ R3. Yang mengikat adalah R2/R3 → R4 → R5.
 | **D-008** | 26 skenario NOT RUN tetap di blokir rilis via `--strict` di CI | **Proposed** — menunggu approval | temuan terverifikasi |
 | **D-009** | Fase 2/3 (`mlops-experiment-and-registry`, `production-observability-and-drift`, `feature-and-data-contract-platform`) **di luar** v2.1.0 | **Proposed** — menunggu approval | rekomendasi saya |
 | **D-010** | Spec `llm-request-efficiency` Ansatz: penghematan **request count** sebagai metrik utama, token sebagai metrik sekunder | **Proposed** — menunggu approval | spec `ai-engineer` |
+| **D-011** | **Tidak ada perubahan pada `skills/plan-and-execute/` maupun `references/adaptive-grill.md`** — keduanya sudah tercakup penuh (plan = skill; grill = protokol + form `templates/interview.md`), nol gap, **di luar scope upgrade** | **Confirmed** | konfirmasi Anda, sesi ini |
 
 ---
 
