@@ -98,7 +98,10 @@ def record(name: str, ok: bool, evidence: str) -> None:
 
 
 def record_advisory(name: str, ok: bool, evidence: str) -> None:
-    """A newly added check: warns by default, fails the run under --strict.
+    """A check that warns by default and fails the run under --strict.
+
+    Used for a newly added check, and for a check whose result depends on the
+    host machine (e.g. `~/.claude` paths a CI runner cannot resolve).
 
     Plan §5 risk mitigation — "check baru punya 2 mode: warn (default) dan
     --strict (rilis)". A false positive in a new check must not block a phase,
@@ -257,7 +260,11 @@ def check_links() -> None:
             target = Path.home() / ".claude" / rel if rel else Path.home() / ".claude"
             tilde_broken.append(f"{md.name} -> {m.group(1)} -> {'OK' if target.exists() else 'MISSING'}")
     missing_home = [t for t in tilde_broken if t.endswith("MISSING")]
-    record(
+    # Advisory by design: this check resolves `~/.claude/...` against the machine
+    # it runs on. A CI runner has no `~/.claude` install, so an otherwise healthy
+    # repository failed here and turned every push into a red workflow. It warns
+    # by default and still gates a release build under --strict.
+    record_advisory(
         "links.home_paths",
         not missing_home,
         f"{len(tilde_broken)} home-relative path(s) checked; missing: {missing_home}" if missing_home else f"{len(tilde_broken)} home-relative paths resolve",
