@@ -303,6 +303,21 @@ for f in "$SRC_AGENTS"/*.md; do
   [[ -f "$f" ]] && copy_agent "$f"
 done
 
+# ------------------------------------------------- user profile (name) ---
+
+# Asked once, on first install only: the name ORION greets the user with.
+# The profile lives outside skills/ and agents/ so a reinstall never overwrites it.
+PROFILE_FILE="$DEST_CLAUDE/orion.json"
+if [[ "$DRY_RUN" -eq 0 && ! -f "$PROFILE_FILE" && "$INTERACTIVE" -eq 1 ]]; then
+  echo ""
+  echo "  Profil pengguna: nama yang dipakai untuk menyapa Anda."
+  printf "  Nama (kosongkan untuk 'Anda' saja): "
+  read -r user_name || user_name=""
+  escaped="$(printf '%s' "$user_name" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+  printf '{\n  "name": "%s"\n}\n' "$escaped" > "$PROFILE_FILE"
+  echo "  [OK] Tersimpan: $PROFILE_FILE"
+fi
+
 echo ""
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "Dry run complete. No files were written."

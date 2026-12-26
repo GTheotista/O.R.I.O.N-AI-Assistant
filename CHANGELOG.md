@@ -21,6 +21,7 @@ All notable changes to **ORION** are documented in this file.
 - **Model-agnostic agents:** removed `model: opus` pins from `agents/orion-orchestrator.md` and `agents/quality-reviewer.md` so all 10 agents and 23 skills inherit the active runtime model cleanly across Claude Code, proxies, Antigravity, Cursor, and Codex.
 
 ### Added (`2.0.1` patch)
+- **User name profile:** on the **first** install only, `install.ps1` / `install.sh` ask the name ORION should greet the user with and store it as `{"name": "..."}` in `~/.claude/orion.json` (project scope: `<project>/.claude/orion.json`). The Command Center greeting, the delivery report sign-off, and the review report recipient line read that value; with no name stored, ORION greets without a name. The profile lives outside `skills/` and `agents/`, so a reinstall never overwrites it. A cancelled installation asks nothing, and a non-interactive session asks nothing and writes no profile.
 - **Update prompt on re-install:** `install.ps1` / `install.sh` now detect an existing ORION install, compare the installed release against the latest on GitHub (`GTheotista/O.R.I.O.N-AI-Assistant`), and ask whether to update. Answering **no** cancels the whole installation (exit code 2); `-Update` / `--update` applies the newest package without asking, `-NoUpdate` / `--no-update` keeps the local source. A non-interactive session asks nothing and installs exactly as before. `setup.ps1` / `setup.sh` forward the flags and stop the whole setup when the update is declined.
 
 ### Fixed (`2.0.1` patch)

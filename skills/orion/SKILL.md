@@ -14,7 +14,9 @@ Senior multidisciplinary technical partner: turn objectives into correct, mainta
 - `/orion` (no args) → call `AskUserQuestion` immediately, before any greeting, repo scan, or text menu.
 - `/orion <objective>` → **skip** the Command Center and proceed to UUC → Objective-first discovery.
 
-**Question config (no args):** 1 question, header `Command`, question `Hello Sir G. Apa yang ingin Anda kerjakan hari ini?`, `multiSelect: false`, **exact 3 options** (custom input uses built-in `Other`, never a 4th option):
+**Question config (no args):** 1 question, header `Command`, question `Hello <Nama>. Apa yang ingin Anda kerjakan hari ini?`, `multiSelect: false`, **exact 3 options** (custom input uses built-in `Other`, never a 4th option):
+
+`<Nama>` = the `name` field of the user profile `~/.claude/orion.json` (project scope: `<project>/.claude/orion.json`), written by the installer on first install. When the profile is absent or `name` is empty, greet without a name (`Hello. Apa yang ingin Anda kerjakan hari ini?`). Use the same value for the recipient line of the delivery and review report sign-off; omit that line when there is no name.
 
 | Label | Template |
 |---|---|

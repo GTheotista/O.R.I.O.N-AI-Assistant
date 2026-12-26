@@ -26,3 +26,6 @@
 - [ ] Approved
 - [ ] Approved with non-blocking follow-ups
 - [ ] Changes required
+
+## Recipient
+- Prepared for: [the `name` field of `~/.claude/orion.json`; omit this line when it is absent or empty]

@@ -287,6 +287,22 @@ foreach ($a in $AgentItems) {
     Copy-WithBackup -Src $a.FullName -Dst (Join-Path $DestAgents $a.Name) -RelBackup "agents\$($a.Name)" -IsDir $false
 }
 
+# -------------------------------------------------- user profile (name) ---
+
+# Asked once, on first install only: the name ORION greets the user with.
+# The profile lives outside skills/ and agents/ so a reinstall never overwrites it.
+$ProfilePath = Join-Path $DestClaude "orion.json"
+if (-not $DryRun -and -not (Test-Path $ProfilePath) -and $interactive) {
+    Write-Host ""
+    Write-Host "  Profil pengguna: nama yang dipakai untuk menyapa Anda."
+    $userName = Read-Host "  Nama (kosongkan untuk 'Anda' saja)"
+    if ($null -eq $userName) { $userName = "" }
+    $profile = [ordered]@{ name = $userName.Trim() }
+    $json = $profile | ConvertTo-Json -Depth 3
+    [System.IO.File]::WriteAllText($ProfilePath, $json, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "  [OK] Tersimpan: $ProfilePath"
+}
+
 Write-Host ""
 if ($DryRun) {
     Write-Host "Dry run complete. No files were written."

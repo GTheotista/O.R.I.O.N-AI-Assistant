@@ -73,3 +73,4 @@
 - Validation status:
 - Approval still required:
 - Evidence owner/source:
+- Recipient name: [the `name` field of `~/.claude/orion.json`; omit this line when it is absent or empty]
