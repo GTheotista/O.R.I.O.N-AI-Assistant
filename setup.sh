@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Unified ORION v2.0 setup & installer (macOS / Linux / Git Bash).
 # Creates timestamped backups before modifying existing files. Never touches secrets.
+#
+# When ORION is already installed, the installer asks whether to update to the
+# latest release from GitHub. Answering "no" cancels the whole setup
+# (exit code 2). In a non-interactive session no question is asked.
 set -euo pipefail
 
 SCOPE="global"
@@ -11,6 +15,8 @@ INSTALL_HOOKS=0
 INSTALL_ENV=0
 USE_FLOATING=0
 INSTALL_APPS=0
+UPDATE=0
+NO_UPDATE=0
 DRY_RUN=0
 SKIP_VERIFY=0
 
@@ -24,20 +30,27 @@ while [[ $# -gt 0 ]]; do
     --install-env) INSTALL_ENV=1; shift ;;
     --use-floating) USE_FLOATING=1; shift ;;
     --install-apps) INSTALL_APPS=1; shift ;;
+    --update) UPDATE=1; shift ;;
+    --no-update) NO_UPDATE=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --skip-verify) SKIP_VERIFY=1; shift ;;
     -h|--help)
-      echo "Usage: $0 [--scope global|project] [--target claude|antigravity|gemini|codex|cursor|all] [--target-dir DIR] [--clean-legacy] [--install-hooks] [--install-env] [--use-floating] [--install-apps] [--dry-run] [--skip-verify]"
+      echo "Usage: $0 [--scope global|project] [--target claude|antigravity|gemini|codex|cursor|all] [--target-dir DIR] [--clean-legacy] [--install-hooks] [--install-env] [--use-floating] [--install-apps] [--update] [--no-update] [--dry-run] [--skip-verify]"
       exit 0
       ;;
-    *) echo "Unknown argument: $1" >&2; exit 2 ;;
+    *) echo "Unknown argument: $1" >&2; exit 1 ;;
   esac
 done
+
+if [[ "$UPDATE" -eq 1 && "$NO_UPDATE" -eq 1 ]]; then
+  echo "ERROR: --update and --no-update are mutually exclusive." >&2
+  exit 1
+fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 if [[ "$SCOPE" == "project" ]]; then
-  [[ -n "$TARGET_DIR" ]] || { echo "ERROR: --target-dir is required for --scope project" >&2; exit 2; }
+  [[ -n "$TARGET_DIR" ]] || { echo "ERROR: --target-dir is required for --scope project" >&2; exit 1; }
   BASE_DIR="$(cd "$TARGET_DIR" && pwd)"
 else
   BASE_DIR="$HOME"
@@ -62,6 +75,8 @@ echo "  CleanLegacy  : $CLEAN_LEGACY"
 echo "  InstallHooks : $INSTALL_HOOKS"
 echo "  InstallEnv   : $INSTALL_ENV"
 echo "  InstallApps  : $INSTALL_APPS"
+echo "  Update       : $UPDATE"
+echo "  NoUpdate     : $NO_UPDATE"
 echo "  DryRun       : $DRY_RUN"
 echo ""
 
@@ -71,7 +86,20 @@ if [[ "$TARGET" == "claude" || "$TARGET" == "all" ]]; then
   args=(--scope "$SCOPE" --source-root "$REPO_ROOT")
   [[ "$SCOPE" == "project" ]] && args+=(--target-dir "$BASE_DIR")
   [[ "$DRY_RUN" -eq 1 ]] && args+=(--dry-run)
+  [[ "$UPDATE" -eq 1 ]] && args+=(--update)
+  [[ "$NO_UPDATE" -eq 1 ]] && args+=(--no-update)
+  set +e
   bash "$REPO_ROOT/skills/orion/scripts/install.sh" "${args[@]}"
+  install_exit=$?
+  set -e
+  if [[ "$install_exit" -eq 2 ]]; then
+    echo "  Instalasi dibatalkan atas permintaan (update tidak dipilih). Seluruh setup dihentikan."
+    exit 2
+  fi
+  if [[ "$install_exit" -ne 0 ]]; then
+    echo "ERROR: ORION installer gagal dengan exit code $install_exit." >&2
+    exit "$install_exit"
+  fi
 
   if [[ "$CLEAN_LEGACY" -eq 1 ]]; then
     for old in "${LEGACY_SKILLS[@]}"; do

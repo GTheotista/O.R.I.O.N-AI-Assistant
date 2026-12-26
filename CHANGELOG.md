@@ -20,6 +20,9 @@ All notable changes to **ORION** are documented in this file.
 - Added Windows native path rule (`pwd -W` / `C:\...`) to prevent `CT-08` double-reads.
 - **Model-agnostic agents:** removed `model: opus` pins from `agents/orion-orchestrator.md` and `agents/quality-reviewer.md` so all 10 agents and 23 skills inherit the active runtime model cleanly across Claude Code, proxies, Antigravity, Cursor, and Codex.
 
+### Added (`2.0.1` patch)
+- **Update prompt on re-install:** `install.ps1` / `install.sh` now detect an existing ORION install, compare the installed release against the latest on GitHub (`GTheotista/O.R.I.O.N-AI-Assistant`), and ask whether to update. Answering **no** cancels the whole installation (exit code 2); `-Update` / `--update` applies the newest package without asking, `-NoUpdate` / `--no-update` keeps the local source. A non-interactive session asks nothing and installs exactly as before. `setup.ps1` / `setup.sh` forward the flags and stop the whole setup when the update is declined.
+
 ### Fixed (`2.0.1` patch)
 - **`links.home_paths` CI failure (every push red):** the home-relative path check resolves `~/.claude/...` against the machine it runs on, so a GitHub runner without an ORION install failed the release verification on every push (4/4 runs red), which is what triggers GitHub's "workflow failed" notification to the pusher. The check is now advisory (warn; still fails under `--strict`).
 - **CI action versions:** `actions/checkout@v4` → `@v5` and `actions/setup-python@v5` → `@v6`, clearing the GitHub Node.js 20 deprecation annotation.

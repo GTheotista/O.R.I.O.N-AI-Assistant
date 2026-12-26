@@ -11,11 +11,16 @@
     Creates timestamped backups before modifying existing files. Never touches
     or prints credentials/env values.
 
+    When ORION is already installed, the installer asks whether to update to the
+    latest release from GitHub. Answering "no" cancels the whole setup
+    (exit code 2). In a non-interactive session no question is asked.
+
 .EXAMPLE
     .\setup.ps1 -DryRun
     .\setup.ps1 -Scope global -CleanLegacy -InstallHooks
     .\setup.ps1 -Scope global -CleanLegacy -InstallHooks -InstallEnv -InstallApps
     .\setup.ps1 -Scope project -TargetDir "C:\path\to\repo" -Target all
+    .\setup.ps1 -Scope global -Update
 #>
 [CmdletBinding()]
 param(
@@ -32,11 +37,17 @@ param(
     [switch]$InstallEnv,
     [switch]$UseFloating,
     [switch]$InstallApps,
+    [switch]$Update,
+    [switch]$NoUpdate,
     [switch]$DryRun,
     [switch]$SkipVerify
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Update -and $NoUpdate) {
+    throw "-Update and -NoUpdate are mutually exclusive."
+}
 $RepoRoot = (Resolve-Path $PSScriptRoot).Path
 $SrcSkills = Join-Path $RepoRoot "skills"
 $SrcAgents = Join-Path $RepoRoot "agents"
@@ -76,6 +87,8 @@ Write-Host "  CleanLegacy  : $CleanLegacy"
 Write-Host "  InstallHooks : $InstallHooks"
 Write-Host "  InstallEnv   : $InstallEnv"
 Write-Host "  InstallApps  : $InstallApps"
+Write-Host "  Update       : $Update"
+Write-Host "  NoUpdate     : $NoUpdate"
 Write-Host "  DryRun       : $DryRun"
 Write-Host ""
 
@@ -88,7 +101,18 @@ if ($Target -in @("claude", "all")) {
     $instParams = @{ Scope = $Scope; SourceRoot = $RepoRoot }
     if ($Scope -eq "project") { $instParams.TargetDir = $BaseDir }
     if ($DryRun) { $instParams.DryRun = $true }
+    if ($Update) { $instParams.Update = $true }
+    if ($NoUpdate) { $instParams.NoUpdate = $true }
+    $LASTEXITCODE = 0
     & $installScript @instParams
+    $installExit = $LASTEXITCODE
+    if ($installExit -eq 2) {
+        Write-Host "  Instalasi dibatalkan atas permintaan (update tidak dipilih). Seluruh setup dihentikan."
+        exit 2
+    }
+    if ($installExit -ne 0) {
+        throw "ORION installer gagal dengan exit code $installExit."
+    }
 
     if ($CleanLegacy) {
         Write-Host "  Checking superseded v1 skills/agents..."

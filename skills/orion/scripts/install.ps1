@@ -8,9 +8,16 @@
     Creates a timestamped backup before overwriting existing targets.
     Never modifies settings.json or settings.local.json automatically.
 
+    When ORION is already installed at the target, the installer checks GitHub for
+    a newer release and asks whether to update. Answering "no" cancels the whole
+    installation (exit code 2). In a non-interactive session no question is asked
+    and the local source is installed, exactly as before.
+
 .EXAMPLE
     .\install.ps1 -Scope global -DryRun
     .\install.ps1 -Scope project -TargetDir "C:\path\to\project"
+    .\install.ps1 -Scope global -Update
+    .\install.ps1 -Scope global -PackageRepo "owner/repo"
 #>
 [CmdletBinding()]
 param(
@@ -21,12 +28,24 @@ param(
 
     [string]$SourceRoot = "",
 
+    [string]$PackageRepo = "",
+
     [switch]$DryRun,
 
-    [switch]$NoBackup
+    [switch]$NoBackup,
+
+    [switch]$Update,
+
+    [switch]$NoUpdate
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Update -and $NoUpdate) {
+    throw "-Update and -NoUpdate are mutually exclusive."
+}
+
+$DefaultPackageRepo = "GTheotista/O.R.I.O.N-AI-Assistant"
 
 if (-not $SourceRoot) {
     # scripts/install.ps1 -> skills/orion -> skills -> <orion-root>
@@ -59,6 +78,170 @@ Write-Host "  Source : $SourceRoot"
 Write-Host "  Scope  : $Scope"
 Write-Host "  Target : $DestClaude"
 Write-Host "  DryRun : $DryRun"
+
+# ---------------------------------------------------------------- helpers --
+
+function Get-OrionVersion {
+    param([string]$SkillMdPath)
+
+    if (-not (Test-Path $SkillMdPath)) { return $null }
+    $text = Get-Content -Path $SkillMdPath -Raw -Encoding UTF8
+    $m = [regex]::Match($text, 'release\s+\*\*v([0-9]+(?:\.[0-9]+)*)\*\*')
+    if ($m.Success) { return $m.Groups[1].Value }
+    return $null
+}
+
+function Test-VersionGreater {
+    param([string]$Left, [string]$Right)
+
+    if (-not $Left -or -not $Right) { return $false }
+    $l = [version]$Left
+    $r = [version]$Right
+    return ($l -gt $r)
+}
+
+function Get-PackageRepoSlug {
+    param([string]$Root, [string]$Override)
+
+    if ($Override) { return $Override }
+
+    $git = Get-Command git -ErrorAction SilentlyContinue
+    if ($git) {
+        try {
+            # The remote URL is parsed for owner/repo only and is never printed:
+            # it may carry embedded credentials.
+            $url = (& git -C $Root remote get-url origin 2>$null | Select-Object -First 1)
+            if ($url -and ($url -match 'github\.com[:/](?<slug>[^/\s]+/[^/\s]+?)(?:\.git)?\s*$')) {
+                return $Matches['slug']
+            }
+        } catch {
+            # No remote available (e.g. an unpacked archive) - fall back below.
+        }
+    }
+    return $DefaultPackageRepo
+}
+
+function Get-RemoteVersion {
+    param([string]$RepoSlug)
+
+    $url = "https://raw.githubusercontent.com/$RepoSlug/main/skills/orion/SKILL.md"
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30
+        $text = [string]$response.Content
+        $m = [regex]::Match($text, 'release\s+\*\*v([0-9]+(?:\.[0-9]+)*)\*\*')
+        if ($m.Success) { return $m.Groups[1].Value }
+        Write-Host "  [WARN] Versi remote tidak terbaca dari SKILL.md GitHub."
+    } catch {
+        Write-Host "  [WARN] Gagal menghubungi GitHub: $($_.Exception.Message)"
+    }
+    return $null
+}
+
+function Get-RemotePackage {
+    param([string]$RepoSlug, [string]$WorkDir)
+
+    # The GitHub source zip is used on purpose: it extracts with Expand-Archive
+    # (PowerShell 5.1+), so the installer does not depend on an external tar
+    # binary whose path handling differs between Windows and POSIX.
+    $zip = Join-Path $WorkDir "orion-package.zip"
+    $extract = Join-Path $WorkDir "orion-package"
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri "https://github.com/$RepoSlug/archive/refs/heads/main.zip" -OutFile $zip -UseBasicParsing -TimeoutSec 180
+        New-Item -ItemType Directory -Force -Path $extract | Out-Null
+        Expand-Archive -Path $zip -DestinationPath $extract -Force
+        $root = Get-ChildItem -Path $extract -Directory | Select-Object -First 1
+        if (-not $root) { throw "package root not found after extraction" }
+        return $root.FullName
+    } catch {
+        Write-Host "  [WARN] Package GitHub gagal diunduh: $($_.Exception.Message)"
+        return $null
+    }
+}
+
+function Read-YesNo {
+    param([string]$Question, [bool]$Default = $true)
+
+    $hint = if ($Default) { "Y/n" } else { "y/N" }
+    while ($true) {
+        $answer = Read-Host "$Question [$hint]"
+        if ([string]::IsNullOrWhiteSpace($answer)) { return $Default }
+        if ($answer -match '^(?i)(y|ya|yes)$') { return $true }
+        if ($answer -match '^(?i)(n|tidak|no)$') { return $false }
+        Write-Host "  Mohon jawab 'y' atau 'n'."
+    }
+}
+
+# ------------------------------------------------------------ update flow --
+
+$InstalledSkillMd = Join-Path $DestSkills "orion\SKILL.md"
+$InstalledVersion = $null
+if (Test-Path $InstalledSkillMd) {
+    $InstalledVersion = Get-OrionVersion $InstalledSkillMd
+}
+$SourceVersion = Get-OrionVersion (Join-Path $SrcSkills "orion\SKILL.md")
+
+$interactive = -not [Console]::IsInputRedirected
+$installFromRemote = $false
+$remoteVersion = $null
+$repoSlug = Get-PackageRepoSlug -Root $SourceRoot -Override $PackageRepo
+$workDir = $null
+
+if ($InstalledVersion) {
+    Write-Host "  Existing : ORION v$InstalledVersion sudah terpasang di $DestSkills"
+
+    if ($Update) {
+        $installFromRemote = $true
+        Write-Host "  [UPDATE] -Update dipakai: paket terbaru dari GitHub ($repoSlug)."
+    } elseif ($NoUpdate) {
+        Write-Host "  [SKIP] -NoUpdate dipakai: paket dari sumber lokal, tanpa pembaruan."
+    } else {
+        $remoteVersion = Get-RemoteVersion -RepoSlug $repoSlug
+        if ($remoteVersion -and (Test-VersionGreater -Left $remoteVersion -Right $InstalledVersion)) {
+            if ($interactive) {
+                $question = "ORION v$InstalledVersion sudah terpasang. Update ke v$remoteVersion dari GitHub ($repoSlug)?"
+                if (-not (Read-YesNo -Question $question -Default $true)) {
+                    Write-Host "  Instalasi dibatalkan (update tidak dipilih). Exit code 2."
+                    exit 2
+                }
+                $installFromRemote = $true
+            } else {
+                Write-Host "  [INFO] v$remoteVersion tersedia di GitHub. Mode non-interaktif: install dari sumber lokal."
+                Write-Host "         Jalankan interaktif atau dengan -Update untuk menerapkan versi itu."
+            }
+        } elseif ($remoteVersion) {
+            Write-Host "  [INFO] GitHub v$remoteVersion - tidak lebih baru dari v$InstalledVersion."
+        } else {
+            Write-Host "  [INFO] Versi GitHub tidak dapat dicek; install dari sumber lokal."
+        }
+    }
+} elseif ($Update) {
+    $installFromRemote = $true
+    Write-Host "  [UPDATE] -Update dipakai: paket terbaru dari GitHub ($repoSlug)."
+}
+
+if ($installFromRemote) {
+    $remoteVersion = Get-RemoteVersion -RepoSlug $repoSlug
+    if ($DryRun) {
+        Write-Host "  [DRY-RUN] Akan mengunduh paket GitHub v$remoteVersion dan instal dari sana."
+    } else {
+        $workDir = Join-Path ([System.IO.Path]::GetTempPath()) "orion-install-$Stamp"
+        New-Item -ItemType Directory -Force -Path $workDir | Out-Null
+        $pkgRoot = Get-RemotePackage -RepoSlug $repoSlug -WorkDir $workDir
+        if ($pkgRoot) {
+            $SourceRoot = $pkgRoot
+            $SrcSkills = Join-Path $pkgRoot "skills"
+            $SrcAgents = Join-Path $pkgRoot "agents"
+            Write-Host "  [OK] Paket GitHub v$remoteVersion diunduh: $pkgRoot"
+        } else {
+            Write-Host "  [WARN] Fallback ke sumber lokal: $SourceRoot"
+            $installFromRemote = $false
+        }
+    }
+}
+
+# --------------------------------------------------------------- install --
 
 $SkillItems = Get-ChildItem -Path $SrcSkills -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }
 $AgentItems = Get-ChildItem -Path $SrcAgents -File -Filter "*.md"
@@ -118,3 +301,12 @@ if ($DryRun) {
     Write-Host "Verify installation:"
     Write-Host "  python `"$(Join-Path $DestSkills 'orion\scripts\orion-selfcheck.py')`""
 }
+
+if ($workDir -and (Test-Path $workDir)) {
+    Remove-Item -Path $workDir -Recurse -Force
+}
+
+# Explicit success exit: without it the caller would read whatever exit code a
+# native command left behind (e.g. `git remote get-url`), which would be
+# misread as a failed or declined installation.
+exit 0
