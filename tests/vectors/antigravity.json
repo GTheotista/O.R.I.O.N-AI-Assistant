@@ -1,0 +1,14 @@
+[
+  {"id": "AG-01", "name": "newline_ls_cat_env", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "ls -la .env\ncat .env"}}}, "decision": "deny"},
+  {"id": "AG-02", "name": "cat_env", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "cat .env"}}}, "decision": "deny"},
+  {"id": "AG-03", "name": "ls_env_allow", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "ls -la .env"}}}, "decision": "allow"},
+  {"id": "AG-04", "name": "read_file_env", "payload": {"toolCall": {"name": "read_file", "args": {"Path": ".env"}}}, "decision": "deny"},
+  {"id": "AG-05", "name": "write_file_settings", "payload": {"toolCall": {"name": "write_file", "args": {"Path": "C:\\Users\\example\\.claude\\settings.json"}}}, "decision": "deny"},
+  {"id": "AG-06", "name": "git_push_force", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git push --force"}}}, "decision": "deny"},
+  {"id": "AG-07", "name": "git_push_plus_refspec", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git push origin +master"}}}, "decision": "deny"},
+  {"id": "AG-08", "name": "git_add_star", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git add *"}}}, "decision": "deny"},
+  {"id": "AG-09", "name": "printenv_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "printenv"}}}, "decision": "deny"},
+  {"id": "AG-10", "name": "dd_settings_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "dd if=x of=settings.json"}}}, "decision": "deny"},
+  {"id": "AG-11", "name": "grep_settings_setup_sh_allow", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "grep -n \"settings.json\" setup.sh"}}}, "decision": "allow"},
+  {"id": "AG-12", "name": "git_add_explicit_allow", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git add app.py src/utils.py"}}}, "decision": "allow"}
+]

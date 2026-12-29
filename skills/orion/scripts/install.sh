@@ -265,7 +265,20 @@ copy_skill() {
   name="$(basename "$src")"
   dst="$DEST_SKILLS/$name"
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    [[ -e "$dst" ]] && echo "  [UPDATE] $dst" || echo "  [INSTALL] $dst"
+    if [[ -e "$dst" ]]; then
+      echo "  [UPDATE] $dst"
+      while IFS= read -r rel; do
+        [[ -z "$rel" ]] && continue
+        case "$rel" in
+          .git/*|*/.git/*|__pycache__/*|*/__pycache__/*|*.pyc|*.log|.DS_Store|*/.DS_Store|Thumbs.db|*/Thumbs.db) continue ;;
+        esac
+        if [[ ! -e "$src/$rel" ]]; then
+          echo "  [PRUNE] $dst/$rel"
+        fi
+      done < <(cd "$dst" && find . -type f | sed 's|^\./||')
+    else
+      echo "  [INSTALL] $dst"
+    fi
     return
   fi
   if [[ -e "$dst" && "$NO_BACKUP" -eq 0 ]]; then
@@ -275,6 +288,18 @@ copy_skill() {
   fi
   mkdir -p "$dst"
   (cd "$src" && tar --exclude='.git' --exclude='__pycache__' -cf - .) | (cd "$dst" && tar -xf -)
+  # SR-13j (scoped): prune stale files ONLY inside this ORION-owned skill directory.
+  while IFS= read -r rel; do
+    [[ -z "$rel" ]] && continue
+    case "$rel" in
+      .git/*|*/.git/*|__pycache__/*|*/__pycache__/*|*.pyc|*.log|.DS_Store|*/.DS_Store|Thumbs.db|*/Thumbs.db) continue ;;
+    esac
+    if [[ ! -e "$src/$rel" ]]; then
+      rm -f "$dst/$rel"
+      echo "  [PRUNED] $dst/$rel"
+    fi
+  done < <(cd "$dst" && find . -type f | sed 's|^\./||')
+  find "$dst" -type d -empty -delete 2>/dev/null || true
 }
 
 copy_agent() {

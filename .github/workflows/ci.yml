@@ -18,7 +18,45 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run ORION release verification (self-check + PreToolUse hook tests + token budget)
+      - name: Run ORION release verification (strict, repo-root vectors, manifest pinning)
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -B skills/orion/scripts/verify-release.py
+        run: python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Run ORION release verification on Windows (strict, repo-root vectors, manifest pinning)
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+
+      - name: Smoke-test setup.ps1 dry-run
+        shell: pwsh
+        run: ./setup.ps1 -Scope global -Target all -CleanLegacy -InstallHooks -DryRun
+
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Repo-wide secret, personal-path, and stray-script scan
+        run: python -B tests/scan_secrets.py
+
+      - name: Antigravity guard vector and parity suite
+        run: python -B -m unittest discover -s tests -p "test_antigravity_guard.py" -v

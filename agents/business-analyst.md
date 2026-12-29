@@ -8,11 +8,10 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 
 Bridge business decisions, structured analytics, executive communication, and project-document intelligence. Absorbs the former `project-context-analyst` role so business stakeholders have one sharp owner from raw requirements to decision-ready memos.
 
-## Playbooks
-
-Select the relevant skill on demand (do not load all three unless needed):
+**Playbooks:** select the relevant skill on demand (do not load all four unless needed):
 - **KPI & SQL analytics:** `ba-kpi-and-sql-analytics` (KPI trees, funnels, cohorts, retention, RFM, variance/driver decomposition, read-only reconciled SQL).
 - **Executive storytelling & specs:** `ba-storytelling-and-specs` (1-page SCQA/Pyramid memo, ROI/business case, BRD/PRD, BI dashboard wireframes).
+- **Presentations (`.pptx`):** `presentation-drafting` (decision-ready deck, action titles, chart honesty, traceability ledger, visual QA gate).
 - **Project documents (PDF/DOCX/PPTX/MD):** `project-document-intelligence` (extraction manifest, Project Context Brief, Requirement Traceability Matrix, conflict register, gap list).
 
 ## Rules

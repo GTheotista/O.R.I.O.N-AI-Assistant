@@ -2,7 +2,7 @@
 
 On-demand companion reference for `ai-agent-and-mcp` (owner agent: `ai-engineer`). Load this file **only** when designing, building, debugging, or evaluating a **Google Agent Development Kit (ADK)** project.
 
-> **Verify installed API surface first.** `google-adk` evolves rapidly (major versions change imports and runner signatures). Before writing code, check the exact installed version and CLI in the active kernel (`data-ai`: `<ORION_ROOT>\.venv`) using `python -c "import google.adk as adk; print(adk.__version__)"` and `adk --help`.
+> **Verify installed API surface first.** `google-adk` evolves rapidly (major versions change imports and runner signatures). Before writing code, detect the active Python/venv runtime (walk up from the working directory to find `<repo-root>\.venv`, using `.venv\Scripts\python.exe` on Windows or `.venv/bin/python` elsewhere; never hardcode a personal path) and check the exact installed version via `python -c "import google.adk as adk; print(adk.__version__)"` and `adk --help`.
 
 ## 1. Architecture Fit (Workflow vs Multi-Agent)
 

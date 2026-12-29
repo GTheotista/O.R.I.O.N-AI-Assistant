@@ -1,6 +1,6 @@
 ---
 name: ba-kpi-and-sql-analytics
-description: Use for business analytics: KPI trees, North Star metrics, SQL cohort/funnel/retention/RFM analysis, variance and driver-tree decomposition, and anomaly explanation tied to business decisions.
+description: Use when building KPI trees, North Star metrics, SQL cohort/funnel/retention/RFM analysis, variance and driver-tree decomposition, or anomaly explanations tied to business decisions.
 ---
 
 # Business Analyst: KPI & SQL Analytics Playbook
@@ -42,6 +42,11 @@ activity AS (
 SELECT cohort_month, month_n, COUNT(DISTINCT user_id) AS active_users
 FROM activity GROUP BY 1, 2 ORDER BY 1, 2;
 ```
+
+## Anti-Patterns & Failure Handling
+
+- **Anti-patterns:** Skipping grain/PK checks before joins (double-counting); writing mutating SQL (`INSERT`/`UPDATE`/`DELETE`) for analysis; inventing unexecuted query totals; burying business recommendations under raw SQL dumps.
+- **Failure handling:** If control totals disagree or data snapshots are missing, stop and report the discrepancy (`UNKNOWN` / `BLOCKED`) before recommending actions.
 
 ## Output Artifact
 

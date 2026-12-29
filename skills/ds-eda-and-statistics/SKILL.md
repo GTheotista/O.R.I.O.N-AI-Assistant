@@ -1,6 +1,6 @@
 ---
 name: ds-eda-and-statistics
-description: Use for exploratory data analysis (EDA), data-quality audits, statistical hypothesis testing, A/B test design (power/sample size), causal inference (DAG/estimand), forecasting diagnostics, and uncertainty reporting.
+description: Use when running exploratory data analysis (EDA), data-quality audits, statistical hypothesis testing, A/B test design (power/sample size), causal inference (DAG/estimand), forecasting diagnostics, or uncertainty reporting.
 ---
 
 # Data Science: EDA, Statistics & Causal Playbook
@@ -31,6 +31,11 @@ Run and report before modeling or concluding:
 - Sketch the assumed **DAG** explicitly (treatment, outcome, confounders, mediators, colliders — never condition on mediators or colliders).
 - Justify identification strategy (DiD, RDD, IV, matching/IPW, synthetic control) and check its assumptions (e.g., parallel trends, overlap/positivity, balance checks, sensitivity analysis).
 - Clearly label what is **associational** vs **causal**.
+
+## Anti-Patterns & Failure Handling
+
+- **Anti-patterns:** Reporting p-values without effect sizes and CIs; peeking/optional stopping on A/B tests; conditioning on mediators or colliders; claiming causality from observational correlation; ignoring target leakage.
+- **Failure handling:** On SRM failure, unverified identification assumptions, or missing data lineage, report `UNKNOWN`/`BLOCKED` and fall back to descriptive findings only.
 
 ## 5. Verification & Output Artifact
 

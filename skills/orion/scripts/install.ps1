@@ -259,6 +259,26 @@ function Copy-WithBackup {
     if ($DryRun) {
         $Action = if (Test-Path $Dst) { "UPDATE" } else { "INSTALL" }
         Write-Host "  [$Action] $Dst"
+        if ($IsDir -and (Test-Path $Dst)) {
+            $excludeNames = @(".git", "__pycache__", ".DS_Store", "Thumbs.db")
+            $srcRelSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+            Get-ChildItem -Path $Src -Recurse -File -Force | ForEach-Object {
+                $rel = $_.FullName.Substring($Src.Length).TrimStart('\', '/')
+                $parts = $rel -split '[\\/]'
+                if ($parts | Where-Object { $excludeNames -contains $_ }) { return }
+                if ($_.Extension -in @(".pyc", ".log")) { return }
+                [void]$srcRelSet.Add($rel)
+            }
+            Get-ChildItem -Path $Dst -Recurse -File -Force | ForEach-Object {
+                $rel = $_.FullName.Substring($Dst.Length).TrimStart('\', '/')
+                $parts = $rel -split '[\\/]'
+                if ($parts | Where-Object { $excludeNames -contains $_ }) { return }
+                if ($rel -match '\.(pyc|log)$') { return }
+                if (-not $srcRelSet.Contains($rel)) {
+                    Write-Host "  [PRUNE] $($_.FullName)"
+                }
+            }
+        }
         return
     }
 
@@ -270,9 +290,45 @@ function Copy-WithBackup {
     }
 
     if ($IsDir) {
+        # SR-13j (scoped): mirror-then-prune ONLY inside this ORION-owned skill directory.
+        # Third-party skills, ~/.claude/orion.json, and backups/ are never touched.
+        $excludeNames = @(".git", "__pycache__", ".DS_Store", "Thumbs.db")
+        $srcRelSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+        Get-ChildItem -Path $Src -Recurse -File -Force | ForEach-Object {
+            $rel = $_.FullName.Substring($Src.Length).TrimStart('\', '/')
+            $parts = $rel -split '[\\/]'
+            if ($parts | Where-Object { $excludeNames -contains $_ }) { return }
+            if ($_.Extension -in @(".pyc", ".log")) { return }
+            [void]$srcRelSet.Add($rel)
+        }
+        $dstExisting = @()
+        if (Test-Path $Dst) {
+            $dstExisting = Get-ChildItem -Path $Dst -Recurse -File -Force | ForEach-Object {
+                $_.FullName.Substring($Dst.Length).TrimStart('\', '/')
+            }
+        }
+
         New-Item -ItemType Directory -Force -Path $Dst | Out-Null
         Get-ChildItem -Path $Src -Force | Where-Object { $_.Name -ne ".git" -and $_.Name -ne "__pycache__" } | ForEach-Object {
             Copy-Item -Path $_.FullName -Destination $Dst -Recurse -Force
+        }
+
+        foreach ($rel in $dstExisting) {
+            $parts = $rel -split '[\\/]'
+            if ($parts | Where-Object { $excludeNames -contains $_ }) { continue }
+            if ($rel -match '\.(pyc|log)$') { continue }
+            if (-not $srcRelSet.Contains($rel)) {
+                $stalePath = Join-Path $Dst $rel
+                if (Test-Path $stalePath) {
+                    Remove-Item -Path $stalePath -Force
+                    Write-Host "  [PRUNED] $stalePath"
+                }
+            }
+        }
+        Get-ChildItem -Path $Dst -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object {
+            if ((Get-ChildItem -Path $_.FullName -Force | Measure-Object).Count -eq 0) {
+                Remove-Item -Path $_.FullName -Force
+            }
         }
     } else {
         Copy-Item -Path $Src -Destination $Dst -Force

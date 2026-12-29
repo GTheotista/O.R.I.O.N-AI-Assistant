@@ -62,3 +62,19 @@ This protocol implements one stage of ORION's approval model. The canonical chai
 Present the full plan and ask for explicit approval (Gate B). Do not start implementation until approval is received. If the user requests a change, revise affected decisions and downstream steps, then obtain approval again.
 
 Approval of the plan is not approval of the consequential actions inside it — those still require Explicit Execution Approval (`references/execution-protocol.md` §Approval chain).
+
+## Task Continuity & Recovery (cross-skill protocol)
+
+**Status:** architectural contract (design-approved; automated checkpoint writer and lifecycle hooks are **not** provisioned until implemented and verified). This is a cross-skill protocol, **not** a separate skill.
+
+- **Two-layer state:**
+  1. **Work Checkpoint** (primary source of truth): objective, scope, confirmed decisions, verified milestones, Git/working-tree fingerprint, tests, operation ledger (`NOT_STARTED | IN_PROGRESS | SUCCEEDED | FAILED | UNKNOWN`), risks, and next action. Stored locally outside Git by default (`<ORION_STATE_HOME>/tasks/<project_fingerprint>/<task_id>/`).
+  2. **Session Checkpoint** (conversation pointer only): session ID, transcript ref, CLI version, compaction/incident metadata. Never the sole proof of file or external state.
+- **Trigger:** mandatory for `COMPLEX`, multi-step file-mutating, subagent, cross-session, or external/irreversible tasks; recommended for milestone-bearing `MEDIUM` tasks.
+- **Hierarchy of truth on recovery:** (1) verified repository / target-system state, (2) latest integrity-checked Work Checkpoint, (3) session transcript ref (if readable), (4) compaction summary (advisory only).
+- **Recovery Controller paths:**
+  - `RESUME` — same session when history is structurally sound and cause is resolved.
+  - `REWIND` — user-approved `/rewind` only when a clean boundary exists (never assume Bash/subagent side effects were undone).
+  - `CLEAN_RESUME` — **default when transcript integrity is suspect**: start a fresh new session (never `--fork-session` a suspect transcript) and load only the validated Work Checkpoint.
+  - `BLOCKED` — missing/corrupt checkpoint, project-fingerprint mismatch, or `UNKNOWN` external operation.
+- **Safety invariants:** zero automatic retries or replay of `UNKNOWN` external operations before checking target state; zero auto-commit/stash/reset/restore/push; redact secrets before persisting; `StopFailure` is log-only (no decision control). External memory mirrors (such as optional `memora`, currently deferred pending repo `LICENSE`) remain read-only mirrors — never a second canonical writer.

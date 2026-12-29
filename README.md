@@ -3,14 +3,15 @@
 
   <h1>ORION — Operational Reasoning &amp; Intelligence Optimization Network</h1>
   <p><strong><em>Beyond Data. Beyond Intelligence.</em></strong></p>
-  <p><strong>Engineering Intelligence Edition · Release <code>v2.0.0</code> ("Process Lean, Domain Deep")</strong></p>
+  <p><strong>Engineering Intelligence Edition · Release <code>v2.1.0</code> ("Hardened &amp; Multi-Target")</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v2.0.0-0ea5e9?style=flat-square" alt="Release v2.0.0" />
-    <img src="https://img.shields.io/badge/skills-23_(14_process_%2B_8_domain_%2B_master)-2563eb?style=flat-square" alt="23 Skills" />
-    <img src="https://img.shields.io/badge/agents-10_specialists-1d4ed8?style=flat-square" alt="10 Specialist Agents" />
-    <img src="https://img.shields.io/badge/self--check-62_pass_%2F_0_fail-16a34a?style=flat-square" alt="Self-check green" />
-    <img src="https://img.shields.io/badge/hooks-7%2F7_unit_tests-16a34a?style=flat-square" alt="PreToolUse hooks tested" />
+    <img src="https://img.shields.io/badge/release-v2.1.0-0ea5e9?style=flat-square" alt="Release v2.1.0" />
+    <img src="https://img.shields.io/badge/skills-27_(14_process_%2B_12_domain_%2B_master)-2563eb?style=flat-square" alt="27 Skills" />
+    <img src="https://img.shields.io/badge/agents-11_specialists-1d4ed8?style=flat-square" alt="11 Specialist Agents" />
+    <img src="https://img.shields.io/badge/self--check-74_pass_%2F_0_fail-16a34a?style=flat-square" alt="Self-check green" />
+    <img src="https://img.shields.io/badge/tests-18%2F18_repo--root_suite-16a34a?style=flat-square" alt="Repo-root tests passed" />
+    <img src="https://img.shields.io/badge/audit-90.1%2F100-16a34a?style=flat-square" alt="Audit 90.1/100" />
     <img src="https://img.shields.io/badge/python-3.11%2B_(data_ai_kernel)-f59e0b?style=flat-square" alt="Python 3.11+" />
   </p>
 </div>
@@ -160,7 +161,7 @@ python -B skills/orion/scripts/verify-release.py
 | Check | Status |
 |---|---|
 | Structural self-check (`orion-selfcheck.py`) | **63 checks, 62 pass, 0 fail, 1 warn** (26 scenarios `NOT RUN`) |
-| `PreToolUse` hook unit tests (`test_hooks.py`) | **7/7 pass** (`Read\|Edit\|Write\|MultiEdit\|Grep\|Bash\|PowerShell`) |
+| Repo-root guard vector & contract tests (`tests/`) | **All pass** (`Read\|Edit\|Write\|MultiEdit\|Grep\|Bash\|PowerShell`, Antigravity parity, fail-closed, SHA-256 manifests) |
 | `SKILL.md` budget | **~3,365 est. tokens** (limit 4,096) |
 | Live behavioural scenarios (54 H3) | **12 `VERIFIED` · 14 `PARTIAL` · 0 `FAIL` · 2 `INVALID` · 26 `NOT RUN`** (`H`, `J`, `GF-04`, `CT-08`, and `K v2` 10/10 agents verified live) |
 | Vector / semantic index & persistent memory | **`NOT PROVISIONED`** (design-only in `hybrid-knowledge-engine.md`) |

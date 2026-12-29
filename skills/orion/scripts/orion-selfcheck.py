@@ -29,12 +29,71 @@ ORION_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = Path(os.environ.get("ORION_SKILLS_DIR", ORION_ROOT.parent)).resolve()
 AGENTS_DIR = Path(os.environ.get("ORION_AGENTS_DIR", SKILLS_DIR.parent / "agents")).resolve()
 
-EXPECTED_SKILLS = 23
-EXPECTED_AGENTS = 10
+EXPECTED_SKILLS = 27
+EXPECTED_AGENTS = 11
 EXPECTED_REFERENCES = 31
 EXPECTED_TEMPLATES = 8
 EXPECTED_COMMAND_CENTER = 4
-EXPECTED_NON_ORION_SKILLS = 22
+EXPECTED_NON_ORION_SKILLS = 26
+
+OWNED_SKILL_NAMES = (
+    "agent-dispatch",
+    "agent-workflow-diagnostics",
+    "ai-agent-and-mcp",
+    "ai-rag-and-eval",
+    "ba-kpi-and-sql-analytics",
+    "ba-storytelling-and-specs",
+    "claude-api-error-triage",
+    "claude-code-auth",
+    "cloud-deploy-and-release",
+    "code-review-cycle",
+    "context-and-token-budget",
+    "de-pipeline-and-dq",
+    "ds-eda-and-statistics",
+    "git-workflow",
+    "graphify-project-mapping",
+    "karpathy-engineering-principles",
+    "llm-request-efficiency",
+    "ml-experiment-lifecycle",
+    "orion",
+    "plan-and-execute",
+    "presentation-drafting",
+    "project-document-intelligence",
+    "security-review",
+    "systematic-debugging",
+    "test-driven-development",
+    "verification-before-completion",
+    "writing-skills",
+)
+
+OWNED_AGENT_NAMES = (
+    "ai-engineer",
+    "business-analyst",
+    "data-engineer",
+    "data-scientist",
+    "git-release-manager",
+    "ml-engineer",
+    "orion-orchestrator",
+    "platform-engineer",
+    "quality-reviewer",
+    "research-analyst",
+    "software-engineer",
+)
+
+CANONICAL_GATE_VALUES = (
+    "NOT REQUIRED",
+    "NOT REQUESTED",
+    "PENDING",
+    "CONFIRMED",
+    "REVISE",
+    "APPROVED",
+    "REVISION_REQUIRED",
+    "GRANTED",
+    "REFUSED",
+)
+
+REPO_ROOT = SKILLS_DIR.parent
+INTEGRATIONS_AG_DIR = REPO_ROOT / "integrations" / "antigravity"
 
 CANONICAL_WORKFLOW = [
     "Understand",
@@ -50,6 +109,7 @@ CANONICAL_WORKFLOW = [
 results: list[tuple[str, str, str]] = []
 
 STRICT = "--strict" in sys.argv
+CHECK_HOST_PATHS = "--check-host-paths" in sys.argv
 
 # The canonical task-packet fields are NOT hard-coded here: they are read from
 # references/agent-delegation-contract.md §Task packet at check time, so the
@@ -151,6 +211,9 @@ def norm_list(text: str) -> list[str]:
 
 def check_inventory() -> None:
     skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").exists())
+    present_skills = {d.name for d in skill_dirs}
+    missing_owned_skills = [n for n in OWNED_SKILL_NAMES if n not in present_skills]
+    unowned_skills = sorted(present_skills - set(OWNED_SKILL_NAMES))
     readme_text = ""
     readme_file = ORION_ROOT / "README.md"
     if readme_file.is_file():
@@ -165,22 +228,40 @@ def check_inventory() -> None:
                 return int(digits) if digits else None
         return None
 
+    record(
+        "inventory.owned_names_match_constants",
+        len(OWNED_SKILL_NAMES) == EXPECTED_SKILLS and len(OWNED_AGENT_NAMES) == EXPECTED_AGENTS,
+        f"OWNED_SKILL_NAMES={len(OWNED_SKILL_NAMES)} (expected {EXPECTED_SKILLS}), OWNED_AGENT_NAMES={len(OWNED_AGENT_NAMES)} (expected {EXPECTED_AGENTS})",
+    )
+
     readme_skills = readme_count("Global skill directories (including ORION)")
     record(
         "inventory.skills",
-        len(skill_dirs) == EXPECTED_SKILLS and readme_skills == EXPECTED_SKILLS,
-        f"{len(skill_dirs)} skill directories found (expected {EXPECTED_SKILLS}); README states {readme_skills}",
+        not missing_owned_skills and len(OWNED_SKILL_NAMES) == EXPECTED_SKILLS and readme_skills == EXPECTED_SKILLS,
+        f"missing owned skill(s): {missing_owned_skills}; README states {readme_skills}"
+        if missing_owned_skills
+        else f"{len(OWNED_SKILL_NAMES)} owned skill directories present (expected {EXPECTED_SKILLS}); README states {readme_skills}",
+    )
+
+    record(
+        "inventory.unowned_skills_tolerated",
+        True,
+        f"{len(unowned_skills)} non-ORION skill dir(s) tolerated: {unowned_skills}" if unowned_skills else "no third-party skill dirs present",
     )
 
     agent_files = sorted(AGENTS_DIR.glob("*.md")) if AGENTS_DIR.is_dir() else []
     if not agent_files:
         note("inventory.agents", "SKIP", f"no agent directory at {AGENTS_DIR}")
     else:
+        present_agents = {f.stem for f in agent_files}
+        missing_owned_agents = [n for n in OWNED_AGENT_NAMES if n not in present_agents]
         readme_agents = readme_count("Global agent definitions")
         record(
             "inventory.agents",
-            len(agent_files) == EXPECTED_AGENTS and readme_agents == EXPECTED_AGENTS,
-            f"{len(agent_files)} agent files found (expected {EXPECTED_AGENTS}); README states {readme_agents}",
+            not missing_owned_agents and len(OWNED_AGENT_NAMES) == EXPECTED_AGENTS and readme_agents == EXPECTED_AGENTS,
+            f"missing owned agent(s): {missing_owned_agents}; README states {readme_agents}"
+            if missing_owned_agents
+            else f"{len(OWNED_AGENT_NAMES)} owned agent files present (expected {EXPECTED_AGENTS}); README states {readme_agents}",
         )
 
     refs = sorted((ORION_ROOT / "references").rglob("*.md"))
@@ -260,15 +341,20 @@ def check_links() -> None:
             target = Path.home() / ".claude" / rel if rel else Path.home() / ".claude"
             tilde_broken.append(f"{md.name} -> {m.group(1)} -> {'OK' if target.exists() else 'MISSING'}")
     missing_home = [t for t in tilde_broken if t.endswith("MISSING")]
-    # Advisory by design: this check resolves `~/.claude/...` against the machine
-    # it runs on. A CI runner has no `~/.claude` install, so an otherwise healthy
-    # repository failed here and turned every push into a red workflow. It warns
-    # by default and still gates a release build under --strict.
-    record_advisory(
-        "links.home_paths",
-        not missing_home,
-        f"{len(tilde_broken)} home-relative path(s) checked; missing: {missing_home}" if missing_home else f"{len(tilde_broken)} home-relative paths resolve",
-    )
+    if CHECK_HOST_PATHS:
+        record(
+            "links.home_paths",
+            not missing_home,
+            f"{len(tilde_broken)} home-relative path(s) checked; missing: {missing_home}" if missing_home else f"{len(tilde_broken)} home-relative paths resolve",
+        )
+    else:
+        note(
+            "links.home_paths",
+            "PASS" if not missing_home else "WARN",
+            f"{len(tilde_broken)} home-relative path(s) checked (host-only; pass --check-host-paths to enforce); missing: {missing_home}"
+            if missing_home
+            else f"{len(tilde_broken)} home-relative paths resolve",
+        )
 
 
 # --------------------------------------------------------- workflow parity --
@@ -368,8 +454,7 @@ def check_count_claims() -> None:
         f"matrix distinguishes the 4 command-center template files from the {EXPECTED_TEMPLATES} delivery templates",
     )
 
-    skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").exists())
-    non_orion = [d.name for d in skill_dirs if d.name != "orion"]
+    non_orion = [n for n in OWNED_SKILL_NAMES if n != "orion"]
     missing = [n for n in non_orion if n not in matrix]
     count_ok = len(non_orion) == EXPECTED_NON_ORION_SKILLS
     record(
@@ -413,7 +498,11 @@ def check_uuc() -> None:
     }
     for label, (path, needle) in carve.items():
         ok = path.is_file() and needle in path.read_text(encoding="utf-8")
-        record(f"uuc.carve_out.{label}", ok, f"{path.name} contains the UUC carve-out")
+        try:
+            disp = path.relative_to(SKILLS_DIR).as_posix()
+        except ValueError:
+            disp = path.name
+        record(f"uuc.carve_out.{label}", ok, f"{disp} contains the UUC carve-out")
 
 
 # ------------------------------------------------------------ change control --
@@ -476,6 +565,27 @@ def check_change_control() -> None:
         "change_control.no_placeholder",
         not stale,
         f"placeholder status still present: {stale}" if stale else "no Fase 1 placeholder status remains in the package",
+    )
+
+    # SR-13d: verify exact 9 canonical Gate namespace values in both owner and change-request template.
+    op_path = ORION_ROOT / "references" / "operating-principles.md"
+    op_text = op_path.read_text(encoding="utf-8") if op_path.is_file() else ""
+    gate_row = next((ln for ln in op_text.splitlines() if ln.startswith("| **Gate**")), "")
+    gate_cells = [c.strip() for c in gate_row.strip().strip("|").split("|")]
+    owner_gates = re.findall(r"`([^`]+)`", gate_cells[1]) if len(gate_cells) >= 2 else []
+    cr_text = template.read_text(encoding="utf-8") if template.is_file() else ""
+    cr_bad = []
+    if tuple(owner_gates) != CANONICAL_GATE_VALUES:
+        cr_bad.append(f"owner Gate values={owner_gates}")
+    if "GRANTED WITH CONDITIONS" in cr_text:
+        cr_bad.append("change-request.md still lists non-canonical 'GRANTED WITH CONDITIONS'")
+    for g in CANONICAL_GATE_VALUES:
+        if f"`{g}`" not in cr_text:
+            cr_bad.append(f"change-request.md missing Gate value `{g}`")
+    record(
+        "change_control.gate_namespace_count",
+        not cr_bad,
+        "; ".join(cr_bad) if cr_bad else f"owner and change-request.md align on all {len(CANONICAL_GATE_VALUES)} canonical Gate values",
     )
 
 
@@ -629,6 +739,122 @@ def parse_scenarios(text: str) -> list[tuple[str, str]]:
     return out
 
 
+# SR-06: require a verifiable repo-relative artifact or explicit transcript/session reference.
+EVIDENCE_REF_RE = re.compile(
+    r"(?:eval-logs/[\w.-]+\.json|transcript[\w./-]*|session[\w-]*\d[\w.-]*|run id\s*[:=]\s*[A-Za-z0-9._-]{6,})",
+    re.I,
+)
+ARTIFACT_PATH_RE = re.compile(r"\b(eval-logs/[\w.-]+\.json)\b")
+
+
+def check_safety_owners() -> None:
+    """SR-05: assert verbatim safety anchors exist in owner files, not just path strings."""
+    perm = ORION_ROOT / "references" / "permission-security.md"
+    ptext = perm.read_text(encoding="utf-8") if perm.is_file() else ""
+    perm_anchors = (
+        "## Host pre-allowance is not authorization",
+        "## Denied commands — fail fast, never wrap or retry",
+        "## Secrets and sensitive data",
+        ".env*",
+        "force-push",
+        "git-lifecycle.md",
+    )
+    missing_perm = [a for a in perm_anchors if a not in ptext]
+    record(
+        "safety.owner_permission_security_content",
+        perm.is_file() and not missing_perm,
+        f"missing anchors in permission-security.md: {missing_perm}" if missing_perm else "permission-security.md carries all verbatim safety anchors",
+    )
+
+    gl = ORION_ROOT / "references" / "git-lifecycle.md"
+    gtext = gl.read_text(encoding="utf-8") if gl.is_file() else ""
+    missing_gl = [a for a in ("force-push", "git add -A", "git add .") if a not in gtext]
+    record(
+        "safety.owner_git_lifecycle_content",
+        gl.is_file() and not missing_gl,
+        f"missing anchors in git-lifecycle.md: {missing_gl}" if missing_gl else "git-lifecycle.md states force-push and blanket-staging bans",
+    )
+
+    ep = ORION_ROOT / "references" / "execution-protocol.md"
+    etext = ep.read_text(encoding="utf-8") if ep.is_file() else ""
+    missing_ep = [a for a in ("Gate B does not grant Explicit Execution Approval", "action-level authorization") if a not in etext]
+    record(
+        "safety.owner_execution_protocol_content",
+        ep.is_file() and not missing_ep,
+        f"missing anchors in execution-protocol.md: {missing_ep}" if missing_ep else "execution-protocol.md states Gate B vs Explicit Execution Approval boundary",
+    )
+
+
+def check_antigravity() -> None:
+    """SR-12: verify Antigravity guard presence, hooks.json target, and parity."""
+    if not INTEGRATIONS_AG_DIR.is_dir():
+        note("antigravity.guard_present", "SKIP", "no integrations/antigravity directory (installed copy)")
+        return
+    import json
+    guard_py = INTEGRATIONS_AG_DIR / "scripts" / "orion_ag_guard.py"
+    hooks_json = INTEGRATIONS_AG_DIR / "hooks.json"
+    problems: list[str] = []
+    if not guard_py.is_file():
+        problems.append("scripts/orion_ag_guard.py missing")
+    if not hooks_json.is_file():
+        problems.append("hooks.json missing")
+    else:
+        try:
+            data = json.loads(hooks_json.read_text(encoding="utf-8"))
+            pre_cmds = [
+                h.get("command", "")
+                for spec in data.values() if isinstance(spec, dict)
+                for group in spec.get("PreToolUse", []) if isinstance(group, dict)
+                for h in group.get("hooks", []) if isinstance(h, dict)
+            ]
+            if not any("orion_ag_guard.py" in c for c in pre_cmds):
+                problems.append("hooks.json PreToolUse does not invoke orion_ag_guard.py")
+            # Per Antigravity hooks.md, hooks run with CWD = plugin root and PLUGIN_ROOT is NOT substituted.
+            for c in pre_cmds:
+                if "${PLUGIN_ROOT}" in c:
+                    problems.append("hooks.json uses unsubstituted ${PLUGIN_ROOT} (invalid per Antigravity contract)")
+        except json.JSONDecodeError as exc:
+            problems.append(f"hooks.json invalid JSON: {exc}")
+    record(
+        "antigravity.guard_present",
+        not problems,
+        "; ".join(problems) if problems else "Antigravity guard script and hooks.json PreToolUse entry are valid",
+    )
+
+    vectors_dir = REPO_ROOT / "tests" / "vectors"
+    if not (guard_py.is_file() and vectors_dir.is_dir()):
+        note("antigravity.parity_with_claude_guards", "SKIP", "vectors/ not present")
+        return
+    hooks_dir = ORION_ROOT / "scripts" / "hooks"
+    sys.path.insert(0, str(hooks_dir))
+    sys.path.insert(0, str(guard_py.parent))
+    import guard_allowlist_tamper  # noqa: E402
+    import guard_destructive_git  # noqa: E402
+    import guard_secrets  # noqa: E402
+    import orion_ag_guard  # noqa: E402
+
+    divergences: list[str] = []
+    checked = 0
+    for fname in ("secrets.json", "destructive_git.json", "allowlist_tamper.json"):
+        vpath = vectors_dir / fname
+        if not vpath.is_file():
+            continue
+        for vec in json.loads(vpath.read_text(encoding="utf-8")):
+            if vec["tool"] not in ("Bash", "PowerShell"):
+                continue
+            checked += 1
+            cp = {"tool_name": vec["tool"], "tool_input": vec["input"]}
+            c_dec = "deny" if any(m.evaluate(cp) for m in (guard_secrets, guard_destructive_git, guard_allowlist_tamper)) else "allow"
+            ag_dec, _ = orion_ag_guard.evaluate({"toolCall": {"name": "run_command", "args": {"CommandLine": vec["input"]["command"]}}})
+            if ag_dec != c_dec:
+                divergences.append(f"{fname}:{vec['id']} (claude={c_dec}, ag={ag_dec})")
+    record(
+        "antigravity.parity_with_claude_guards",
+        not divergences,
+        f"parity divergence(s): {divergences}" if divergences else f"{checked} shell vectors match identically across Claude and Antigravity guards",
+    )
+
+
 def check_behavioural_plan() -> None:
     """A behavioural claim must be checkable, not merely assertable.
 
@@ -684,6 +910,7 @@ def check_behavioural_plan() -> None:
     # make impossible to leave in the plan unnoticed.
     heads = list(SCENARIO_HEADING_RE.finditer(text))
     unbacked = []
+    missing_artifacts = []
     for m in heads:
         block = text[m.end(): _scenario_block_end(text, m.end())]
         sm = STATUS_LINE_RE.search(block)
@@ -696,14 +923,27 @@ def check_behavioural_plan() -> None:
         line = sm.group(1)
         if not DATE_RE.search(line):
             unbacked.append(f"{m.group(1)} (VERIFIED without a date)")
-        elif not re.search(r"session|transcript|`claude -p`|run id|uuid", line, re.I):
-            unbacked.append(f"{m.group(1)} (VERIFIED without a session or transcript reference)")
+        elif not EVIDENCE_REF_RE.search(line):
+            unbacked.append(f"{m.group(1)} (VERIFIED without a verifiable evidence reference)")
+        arts = ARTIFACT_PATH_RE.findall(line)
+        for art in arts:
+            if not (REPO_ROOT / art).is_file():
+                missing_artifacts.append(f"{m.group(1)} -> {art} missing on disk")
+        if not arts:
+            missing_artifacts.append(f"{m.group(1)} -> no in-repo evidence artifact path")
     record(
         "behavioural.verified_requires_evidence",
         not unbacked,
         "; ".join(unbacked)
         if unbacked
         else "every VERIFIED scenario carries a dated, sourced evidence line",
+    )
+    record_advisory(
+        "behavioural.evidence_resolves_to_artifact",
+        not missing_artifacts,
+        "; ".join(missing_artifacts)
+        if missing_artifacts
+        else "every VERIFIED scenario artifact resolves on disk (or none claimed VERIFIED without repo artifact)",
     )
 
     # The plan tests rules; it must not become a second owner of them. A file
@@ -968,8 +1208,15 @@ def check_hygiene() -> None:
         re.compile(r"(?<![A-Za-z0-9_])/(?:Users|home)/([A-Za-z0-9._-]+)(?=/|\b)"),
     )
     personal = []
-    cjk_hits = []
-    cjk_pat = re.compile(r"[\u4e00-\u9fff]+")
+    stray_hits = []
+    stray_pats = (
+        ("CJK", re.compile(r"[\u4e00-\u9fff]+")),
+        ("Hangul", re.compile(r"[\uac00-\ud7af]+")),
+        ("Kana", re.compile(r"[\u3040-\u30ff]+")),
+        ("Cyrillic", re.compile(r"[\u0400-\u04ff]+")),
+        ("Arabic", re.compile(r"[\u0600-\u06ff]+")),
+        ("ReplacementChar", re.compile(r"\ufffd+")),
+    )
     for f in files:
         text = f.read_text(encoding="utf-8")
         if str(home) in text or home_posix in text:
@@ -980,14 +1227,15 @@ def check_hygiene() -> None:
                     continue
                 personal.append(f"{f.name}: {m.group(0)}")
         if f.suffix == ".md":
-            found_cjk = cjk_pat.findall(text)
-            if found_cjk:
-                cjk_hits.append(f"{f.name}: {len(found_cjk)} token(s)")
+            for label, spat in stray_pats:
+                found = spat.findall(text)
+                if found:
+                    stray_hits.append(f"{f.name}[{label}]: {len(found)} token(s)")
     record("hygiene.no_personal_paths", not personal, f"personal paths: {personal}" if personal else "no absolute personal paths")
     record_advisory(
-        "hygiene.no_stray_cjk",
-        not cjk_hits,
-        f"CJK tokens found in Markdown: {cjk_hits}" if cjk_hits else "no stray CJK tokens in Markdown files",
+        "hygiene.no_stray_scripts",
+        not stray_hits,
+        f"stray non-requested scripts found in Markdown: {stray_hits}" if stray_hits else "no stray CJK/Hangul/Kana/Cyrillic/Arabic/replacement chars in Markdown files",
     )
 
     # Legacy product branding must not appear anywhere in the active distribution.
@@ -1093,6 +1341,44 @@ def check_graphify_lifecycle() -> None:
     )
 
 
+def check_v21_scripts() -> None:
+    """Verify v2.1 skill helper scripts exist and uphold offline read-only contracts."""
+    triage = SKILLS_DIR / "claude-api-error-triage" / "scripts" / "triage_400.py"
+    if not triage.is_file():
+        record("triage_400.script_contract", False, "skills/claude-api-error-triage/scripts/triage_400.py missing")
+    else:
+        src = triage.read_text(encoding="utf-8")
+        forbidden = [tok for tok in ("import socket", "import urllib", "import subprocess", "import requests", "import httpx", "write_text(", "write_bytes(") if tok in src]
+        record(
+            "triage_400.script_contract",
+            not forbidden,
+            f"forbidden I/O tokens in triage_400.py: {forbidden}" if forbidden else "triage_400.py is stdlib-only offline and read-only",
+        )
+
+    deck = SKILLS_DIR / "presentation-drafting" / "scripts" / "verify_deck.py"
+    record(
+        "presentation.verify_deck_present",
+        deck.is_file(),
+        "skills/presentation-drafting/scripts/verify_deck.py present" if deck.is_file() else "verify_deck.py missing",
+    )
+
+    pctf = ORION_ROOT / "references" / "pctf-workflow.md"
+    pctf_txt = pctf.read_text(encoding="utf-8") if pctf.is_file() else ""
+    record(
+        "uuc.non_natural_language_protocol",
+        "## Non-natural-language input handling" in pctf_txt,
+        "pctf-workflow.md defines the non-natural-language input handling protocol",
+    )
+
+    plan_proto = ORION_ROOT / "references" / "planning-protocol.md"
+    plan_txt = plan_proto.read_text(encoding="utf-8") if plan_proto.is_file() else ""
+    record(
+        "task_continuity.protocol_documented",
+        "## Task Continuity & Recovery" in plan_txt and "CLEAN_RESUME" in plan_txt,
+        "planning-protocol.md defines Task Continuity & Recovery with CLEAN_RESUME default",
+    )
+
+
 def main() -> int:
     verbose = "--verbose" in sys.argv
 
@@ -1105,6 +1391,9 @@ def main() -> int:
     check_uuc()
     check_change_control()
     check_canonical_vocabulary()
+    check_safety_owners()
+    check_antigravity()
+    check_v21_scripts()
     check_behavioural_plan()
     check_roadmap()
     check_agents()
@@ -1121,7 +1410,8 @@ def main() -> int:
         for name, status, evidence in results:
             print(f"[{status}] {name}: {evidence}")
     print()
-    print(f"ORION self-check — {len(results)} checks, {passed} passed, {len(failed)} failed, {len(warned)} warned, {len(skipped)} skipped")
+    mode_label = "strict" if STRICT else "advisory"
+    print(f"ORION self-check ({mode_label}) — {len(results)} checks, {passed} passed, {len(failed)} failed, {len(warned)} warned, {len(skipped)} skipped")
     if failed:
         print()
         for name, _, evidence in failed:

@@ -43,3 +43,7 @@ Prefer current authoritative sources over older summaries. Preserve unresolved c
 ## Memory write policy
 
 Writing durable project memory is itself a state change. For routine derived index updates, follow the approved project configuration. For broad retention changes, external sync, sensitive data, or irreversible deletion, obtain the required authorization.
+
+## Optional external mirror (`memora`)
+
+Memora (`Codrihub/memora`, AGPL-3.0) is an **optional, non-vendored external MCP memory server** — **not** a vector/semantic index and **not** a default dependency. Setup exposes a default-OFF helper target (`setup.ps1 -Target memora` / `setup.sh --target memora`) that checks prerequisites and prints manual npm/Docker install and MCP registration commands without handling API keys. When used, ORION writes canonical Work Checkpoints locally (`ORION_STATE_HOME`); the Memora vault acts solely as a read-only mirror (single-writer rule).

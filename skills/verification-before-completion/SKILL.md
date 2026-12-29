@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Invoke before claiming a task, fix, test suite, build, release, or deployment is complete; require fresh evidence from the relevant verification command.
+description: Use when about to claim a task, fix, test suite, build, release, or deployment is complete; require fresh evidence from the relevant verification command.
 ---
 
 # Verification Before Completion
@@ -35,6 +35,11 @@ Status      : NOT VERIFIED | BLOCKED
 Reason      : <exact denial/missing tool/environment limit>
 Alternative : <what WAS checked, or command for user to run>
 ```
+
+## Anti-Patterns & Failure Handling
+
+- **Anti-patterns:** Reusing stale test output from an earlier commit; claiming "done" from a linter/static check alone; ignoring warnings or skipped tests; wrapping host-denied verification commands.
+- **Failure handling:** If verification fails or cannot run, keep status `COMPLETED` (not `VALIDATED`) or `BLOCKED` and emit the claim-to-evidence gap list.
 
 ## Boundaries & Output Artifact
 

@@ -2,6 +2,24 @@
 
 All notable changes to **ORION** are documented in this file.
 
+## [2.1.0] — 2026-12-30 — *"Hardened & Multi-Target"*
+
+### Added
+- **4 new domain & ops skills:** `llm-request-efficiency` (HTTP request count/caching/routing/budgets), `cloud-deploy-and-release` (Cloud Run digest-pinned canary/rollback), `presentation-drafting` (+ `scripts/verify_deck.py`, visual tokens, traceability ledger), and `claude-api-error-triage` (+ offline deterministic `scripts/triage_400.py`).
+- **New specialist agent:** `platform-engineer` (model-agnostic, zero `model:` pin). Total inventory: **27 skills, 11 agents**.
+- **Cross-skill protocols:** **Task Continuity & Recovery** (`planning-protocol.md`, `CLEAN_RESUME` default) and **Non-Natural-Language Input Handling** (7 input classes, 5-step UUC protocol, `pctf-workflow.md`, `hygiene.no_stray_scripts`, `NNL-01..03`).
+- **External non-self-certifying verification (`tests/`):** moved guard vectors out of package; added Antigravity `CommandLine` parity suite, fail-closed tests, `triage_400.py` (20 vectors), `verify_deck.py` tests, repo-wide scanner (`scan_secrets.py`), pinned dual SHA-256 manifests (`hooks.sha256` & `distribution-files.sha256.expected`), `.github/CODEOWNERS`, and 3-job CI (Ubuntu, Windows, scan).
+- **Interactive multi-target installer & optional `memora` target:** `setup.ps1` and `setup.sh` now offer interactive target selection, comma-separated targets (`claude,antigravity,gemini,codex,cursor,all`), and default-OFF `memora` check-only helper (no vendoring, no secret handling).
+- **Final Audit report:** `Audit.md` (Structural & Design **96.6/100**, Overall Readiness **90.1/100**) + redacted live R4 logs in `eval-logs/`.
+
+### Security & Fixes
+- Hardened Claude & Antigravity `PreToolUse` guards (`SR-01`–`SR-12`): newline/CR chain bypass, `cat`/`more`/`head`/`tail`, `+refspec`/`--mirror`/`--all`/`--tags`, blanket staging/discard verbs, fail-closed malformed JSON, operand-scoped `grep`/`rg` doc search exemption, `printenv`/`env`/`/proc/*/environ`/`.envrc`/`${VAR:-.env}`, and `dd`/`install`/`rsync`/`truncate`/`shred`.
+- Scoped `install.ps1` / `install.sh` mirror-then-prune (`SR-13j`) strictly inside ORION-owned skill directories (protects third-party skills and `~/.claude/orion.json`).
+- Decoupled `links.home_paths` from `--strict` CI (`--check-host-paths`).
+- Applied `D-020` (downgraded 12 unbacked `VERIFIED` scenarios to `PARTIAL`) and verified `NNL-01`, `NNL-02` (`VERIFIED`), and `N` (`PARTIAL`).
+- Fixed `google-adk.md` runtime detection (`D-006`) and `SR-13` docs (`quality-reviewer.md`, `change-request.md`, `writing-skills`, `README.md`, `SECURITY.md`).
+- Removed unused root clutter (`test`, implemented draft blueprint markdown, unreferenced `eval-logs/L.json`).
+
 ## [2.0.0] — 2026-12-25 — *"Process Lean, Domain Deep"*
 
 ### Added

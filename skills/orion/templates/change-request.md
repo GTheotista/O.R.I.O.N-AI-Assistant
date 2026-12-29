@@ -6,13 +6,14 @@
 > answer is not approval.
 >
 > Status values are the canonical **Gate** namespace — `references/operating-principles.md`
-> §Status vocabulary: `NOT REQUESTED` · `PENDING` · `GRANTED` · `REFUSED`.
+> §Status vocabulary: `NOT REQUIRED` · `NOT REQUESTED` · `PENDING` · `CONFIRMED` · `REVISE` ·
+> `APPROVED` · `REVISION_REQUIRED` · `GRANTED` · `REFUSED`.
 
 **Change Request ID:** `CR-<NN>`
 **Raised at:** `<YYYY-MM-DD HH:MM TZ>`
 **Raised by:** `<ORION | agent | role>`
 **Approver:** `<the person entitled to approve>`
-**Status:** `PENDING` — one of `NOT REQUESTED`, `PENDING`, `GRANTED`, `REFUSED`
+**Status:** `PENDING` — one of `NOT REQUIRED`, `NOT REQUESTED`, `PENDING`, `CONFIRMED`, `REVISE`, `APPROVED`, `REVISION_REQUIRED`, `GRANTED`, `REFUSED`
 **Related plan / step:** `<plan ID> · <step ID>`
 
 ---
@@ -50,7 +51,7 @@ State the effect on each dimension that applies, and write `none` for the ones t
 
 > `<One explicit question the approver can answer. Do not bury the decision inside context.>`
 
-**Answer requested:** `GRANTED` | `REFUSED` | `PENDING` (belum diputuskan) | `GRANTED WITH CONDITIONS: <conditions>`
+**Answer requested:** `GRANTED` | `REFUSED` | `PENDING` (record any conditions separately in the notes column below)
 
 ---
 

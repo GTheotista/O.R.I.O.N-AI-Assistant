@@ -1,8 +1,8 @@
 {
   "name": "orion",
-  "displayName": "ORION v2.0",
-  "version": "2.0.0",
-  "description": "Operational Reasoning & Intelligence Optimization Network — Beyond Data. Beyond Intelligence. Bundles 23 skills (14 process + 8 AI/DS/ML/BA/DE/Security playbooks + master router), 10 specialist subagents, mandatory routing rules, and PreToolUse safety guards.",
+  "displayName": "ORION v2.1",
+  "version": "2.1.0",
+  "description": "Operational Reasoning & Intelligence Optimization Network — Beyond Data. Beyond Intelligence. Bundles 27 skills (14 process + 12 AI/DS/ML/BA/DE/Platform/Ops/Security playbooks + master router), 11 specialist subagents, mandatory routing rules, non-natural-language UUC protocol, and hardened PreToolUse safety guards.",
   "repository": "https://github.com/GTheotista/orion-assistant",
   "suggestedPrompts": [
     "/orion Review this project architecture and recommend improvements",

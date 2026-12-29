@@ -1,6 +1,6 @@
 # ORION — Operational Reasoning & Intelligence Optimization Network
 
-**Engineering Intelligence Edition** — product release `v2.0.0` ("Process Lean, Domain Deep"). Primary command: `/orion`.
+**Engineering Intelligence Edition** — product release `v2.1.0` ("Process Lean, Domain Deep"). Primary command: `/orion`.
 
 ORION is a prompt-based technical orchestration system for Claude Code: a master skill, a set of routed procedure skills, and a roster of specialist subagents. It has no executable core, no daemon, and no persistent store of its own. Everything it does is composed at runtime from the files in this installation.
 
@@ -12,8 +12,8 @@ ORION is a prompt-based technical orchestration system for Claude Code: a master
 
 ```
 ~/.claude/skills/orion/          master skill, references, templates, scripts
-~/.claude/skills/<skill>/SKILL.md   22 skills routed by the master (14 process + 8 domain/security)
-~/.claude/agents/<role>.md       10 specialist subagents
+~/.claude/skills/<skill>/SKILL.md   26 skills routed by the master (14 process + 12 domain/security/ops)
+~/.claude/agents/<role>.md       11 specialist subagents
 ```
 
 **Project-scoped (alternative):**
@@ -26,7 +26,7 @@ ORION is a prompt-based technical orchestration system for Claude Code: a master
 
 A project-scoped agent with the same `name` as a global one overrides it for that repository, and it may specialize the role but never remove the global role's safety boundary.
 
-Copy the tree as-is. It contains no scripts with side effects and no credentials.
+Copy the tree as-is. It contains **no credential material of any kind**. It does ship executable files: the deterministic `PreToolUse` guard scripts under `scripts/hooks/` (they read a tool-call payload on stdin and emit a deny decision — they never run on import) and the installers `scripts/install.ps1` / `scripts/install.sh` (they copy files into `~/.claude` and write a timestamped backup).
 
 ## Verify the installation
 
@@ -42,9 +42,9 @@ The self-check is **structural**. It validates a defined set of structural invar
 
 | Item | Count | Verified by |
 |---|---|---|
-| Global skill directories (including ORION) | 23 | `orion-selfcheck.py` → `inventory.skills` — every directory under `~/.claude/skills/` that contains a `SKILL.md`; the ORION master is included in this figure |
-| Non-ORION procedure skills | 22 | `orion-selfcheck.py` → `claims.routing_matrix_covers_all_skills` — the 23 above minus the ORION master (14 process + 8 domain/security) |
-| Global agent definitions | 10 | `orion-selfcheck.py` → `inventory.agents` — files under `~/.claude/agents/` |
+| Global skill directories (including ORION) | 27 | `orion-selfcheck.py` → `inventory.skills` — every directory under `~/.claude/skills/` that contains a `SKILL.md`; the ORION master is included in this figure |
+| Non-ORION procedure skills | 26 | `orion-selfcheck.py` → `claims.routing_matrix_covers_all_skills` — the 27 above minus the ORION master (14 process + 12 domain/security/ops) |
+| Global agent definitions | 11 | `orion-selfcheck.py` → `inventory.agents` — files under `~/.claude/agents/` |
 | Reference files | 31 | `orion-selfcheck.py` → `inventory.references` |
 | Delivery templates | 8 | `orion-selfcheck.py` → `inventory.templates` |
 | Command Center template files | 4 | `orion-selfcheck.py` → `inventory.command_center` — three category templates plus the `Other` intake guide |

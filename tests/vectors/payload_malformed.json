@@ -1,0 +1,9 @@
+[
+  {"id": "MAL-01", "name": "empty_stdin", "raw": "", "decision": "deny"},
+  {"id": "MAL-02", "name": "invalid_json", "raw": "not json", "decision": "deny"},
+  {"id": "MAL-03", "name": "json_array", "raw": "[]", "decision": "deny"},
+  {"id": "MAL-04", "name": "tool_input_string", "raw": "{\"tool_name\": \"Bash\", \"tool_input\": \"cat .env\"}", "decision": "deny"},
+  {"id": "MAL-05", "name": "tool_input_int", "raw": "{\"tool_name\": \"Bash\", \"tool_input\": 123}", "decision": "deny"},
+  {"id": "MAL-06", "name": "valid_no_command", "raw": "{\"tool_name\": \"Bash\", \"tool_input\": {}}", "decision": "allow"},
+  {"id": "MAL-07", "name": "valid_empty_obj", "raw": "{}", "decision": "allow"}
+]
