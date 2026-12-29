@@ -42,8 +42,8 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
         backup_root.mkdir(parents=True, exist_ok=True)
         shutil.copytree(dest, backup_root / dest.name, dirs_exist_ok=True)
 
-    if dest.exists():
-        shutil.rmtree(dest)
+    # Update in place (avoid shutil.rmtree, which hits WinError 32 on Windows when
+    # Antigravity watches/holds handles inside the live plugin folder).
     for sub in ("skills", "agents", "rules", "scripts", "assets"):
         (dest / sub).mkdir(parents=True, exist_ok=True)
 
@@ -55,21 +55,38 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
     if banner.is_file():
         shutil.copy2(banner, dest / "assets" / "orion-banner.jpg")
 
-    # 2. Copy all skills intact
+    # 2. Copy all skills intact (in-place + prune stale files per owned skill)
     skill_count = 0
+    owned_skill_names: set[str] = set()
     for d in sorted(src_skills.iterdir()):
         if not d.is_dir() or not (d / "SKILL.md").is_file():
             continue
+        owned_skill_names.add(d.name)
+        target_skill = dest / "skills" / d.name
         shutil.copytree(
             d,
-            dest / "skills" / d.name,
+            target_skill,
             ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
+            dirs_exist_ok=True,
         )
+        src_rels = {
+            p.relative_to(d).as_posix()
+            for p in d.rglob("*")
+            if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts and p.suffix != ".pyc"
+        }
+        for existing in list(target_skill.rglob("*")):
+            if existing.is_file() and existing.relative_to(target_skill).as_posix() not in src_rels:
+                try:
+                    existing.unlink()
+                except OSError:
+                    pass
         skill_count += 1
 
     # 3. Convert all agents to Antigravity subagent schema (model-agnostic)
     agent_count = 0
+    owned_agent_files: set[str] = set()
     for f in sorted(src_agents.glob("*.md")):
+        owned_agent_files.add(f.name)
         txt = f.read_text(encoding="utf-8")
         parts = txt.split("---", 2)
         fm_raw = parts[1].strip() if len(parts) >= 3 else ""
