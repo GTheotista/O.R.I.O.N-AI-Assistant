@@ -194,3 +194,7 @@ orion/
 
 - Report security issues or unsafe defaults privately — see [`SECURITY.md`](SECURITY.md).
 - Never commit `.env*`, API keys, tokens, personal paths, `.venv/`, `_archive/`, or `graphify-out/`.
+
+## License
+
+Released under the [MIT License](LICENSE) — Copyright (c) 2026 G. Theotista. Optional external companions (such as Memora, AGPL-3.0) are **not** vendored or distributed with this repository.

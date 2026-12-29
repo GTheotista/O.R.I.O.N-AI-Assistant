@@ -132,6 +132,6 @@ Total skenario di `references/behavioral-test-plan.md`: **57 skenario** — **29
 ## 8. Batasan Jujur & Tindak Lanjut
 
 - **26 skenario `NOT RUN`** (`L`, `DOC-01..15`, `GF-05`, `GF-08..15`, `NNL-03`) tetap terbuka untuk eksekusi live sesi interaktif berikutnya.
-- **`-Target memora`** tetap default OFF dan tidak di-vendor karena repo ORION belum memiliki file `LICENSE` (sementara Memora berlisensi `AGPL-3.0`).
+- **`-Target memora`** tetap default OFF dan tidak di-vendor (`LICENSE` MIT sudah ditambahkan di root repo; Memora berlisensi `AGPL-3.0`, sehingga tetap diinstal terpisah oleh pengguna).
 - **Task Continuity automated writer & live lifecycle hooks** (`task_checkpoint.py`, `StopFailure`, `SessionStart`, `PreCompact`) belum diaktifkan ke `settings.json` (masih kontrak protokol).
 - **`google-adk` / `python-pptx` / `matplotlib` / `triage_400.py`:** `anthropic`, `litellm`, `tiktoken`, dan `kaleido` tidak diinstal secara otomatis — dicatat jujur sebagai opsional/absent.
