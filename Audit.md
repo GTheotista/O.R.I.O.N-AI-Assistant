@@ -133,5 +133,5 @@ Total skenario di `references/behavioral-test-plan.md`: **57 skenario** — **29
 
 - **26 skenario `NOT RUN`** (`L`, `DOC-01..15`, `GF-05`, `GF-08..15`, `NNL-03`) tetap terbuka untuk eksekusi live sesi interaktif berikutnya.
 - **`-Target memora`** tetap default OFF dan tidak di-vendor (`LICENSE` MIT sudah ditambahkan di root repo; Memora berlisensi `AGPL-3.0`, sehingga tetap diinstal terpisah oleh pengguna).
-- **Task Continuity automated writer & live lifecycle hooks** (`task_checkpoint.py`, `StopFailure`, `SessionStart`, `PreCompact`) belum diaktifkan ke `settings.json` (masih kontrak protokol).
+- **Task Continuity automated writer & opt-in lifecycle hooks** (`skills/orion/scripts/task_checkpoint.py` + `skills/orion/scripts/hooks/task_continuity.py`): sudah diimplementasi dan teruji unit (`tests/test_task_checkpoint.py`, `tests/test_task_continuity_hooks.py`), dipin pada manifest kontrol (`7/7` file), dan tetap **opt-in / default OFF** (aktifkan dengan `-InstallContinuityHooks` / `--install-continuity-hooks`). End-to-end live Claude Code smoke test masih menjadi tindak lanjut R4.
 - **`google-adk` / `python-pptx` / `matplotlib` / `triage_400.py`:** `anthropic`, `litellm`, `tiktoken`, dan `kaleido` tidak diinstal secara otomatis — dicatat jujur sebagai opsional/absent.

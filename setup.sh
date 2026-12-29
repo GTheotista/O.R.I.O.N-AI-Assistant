@@ -14,6 +14,7 @@ TARGET_RAW=""
 TARGET_DIR=""
 CLEAN_LEGACY=0
 INSTALL_HOOKS=0
+INSTALL_CONTINUITY_HOOKS=0
 INSTALL_ENV=0
 USE_FLOATING=0
 INSTALL_APPS=0
@@ -29,6 +30,7 @@ while [[ $# -gt 0 ]]; do
     --target-dir) TARGET_DIR="$2"; shift 2 ;;
     --clean-legacy) CLEAN_LEGACY=1; shift ;;
     --install-hooks) INSTALL_HOOKS=1; shift ;;
+    --install-continuity-hooks) INSTALL_CONTINUITY_HOOKS=1; shift ;;
     --install-env) INSTALL_ENV=1; shift ;;
     --use-floating) USE_FLOATING=1; shift ;;
     --install-apps) INSTALL_APPS=1; shift ;;
@@ -37,7 +39,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run) DRY_RUN=1; shift ;;
     --skip-verify) SKIP_VERIFY=1; shift ;;
     -h|--help)
-      echo "Usage: $0 [--scope global|project] [--target claude,antigravity,gemini,codex,cursor,all,memora] [--target-dir DIR] [--clean-legacy] [--install-hooks] [--install-env] [--use-floating] [--install-apps] [--update] [--no-update] [--dry-run] [--skip-verify]"
+      echo "Usage: $0 [--scope global|project] [--target claude,antigravity,gemini,codex,cursor,all,memora] [--target-dir DIR] [--clean-legacy] [--install-hooks] [--install-continuity-hooks] [--install-env] [--use-floating] [--install-apps] [--update] [--no-update] [--dry-run] [--skip-verify]"
       exit 0
       ;;
     *) echo "Unknown argument: $1" >&2; exit 1 ;;
@@ -178,43 +180,53 @@ if [[ "$HAS_CLAUDE" -eq 1 ]]; then
     fi
   fi
 
-  if [[ "$INSTALL_HOOKS" -eq 1 ]]; then
+  if [[ "$INSTALL_HOOKS" -eq 1 || "$INSTALL_CONTINUITY_HOOKS" -eq 1 ]]; then
     SETTINGS_PATH="$CLAUDE_DIR/settings.json"
     HOOKS_DIR="$CLAUDE_DIR/skills/orion/scripts/hooks"
     PY_HOOK="$REPO_ROOT/.venv/bin/python"
     [[ -x "$PY_HOOK" ]] || PY_HOOK="python3"
     if [[ "$DRY_RUN" -eq 1 ]]; then
-      echo "  [MERGE-HOOKS] $SETTINGS_PATH (matcher: Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell)"
+      [[ "$INSTALL_HOOKS" -eq 1 ]] && echo "  [MERGE-HOOKS] $SETTINGS_PATH (matcher: Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell)"
+      [[ "$INSTALL_CONTINUITY_HOOKS" -eq 1 ]] && echo "  [MERGE-CONTINUITY-HOOKS] $SETTINGS_PATH (opt-in: StopFailure, SessionStart, PreCompact, PostCompact)"
     else
       if [[ -f "$SETTINGS_PATH" ]]; then
         mkdir -p "$BACKUP_DIR/settings"
         cp "$SETTINGS_PATH" "$BACKUP_DIR/settings/settings.json.bak"
       fi
-      "$PY_HOOK" -B - "$SETTINGS_PATH" "$HOOKS_DIR" "$PY_HOOK" <<'PY'
+      "$PY_HOOK" -B - "$SETTINGS_PATH" "$HOOKS_DIR" "$PY_HOOK" "$INSTALL_HOOKS" "$INSTALL_CONTINUITY_HOOKS" <<'PY'
 import json, pathlib, sys
 sp = pathlib.Path(sys.argv[1])
 hd = pathlib.Path(sys.argv[2])
 py = sys.argv[3]
+want_safety = sys.argv[4] == "1"
+want_cont = sys.argv[5] == "1"
 data = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
-new_entries = [
-    {
-        "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell",
-        "hooks": [
-            {"type": "command", "command": f'"{py}" -B "{hd / "guard_secrets.py"}"'},
-            {"type": "command", "command": f'"{py}" -B "{hd / "guard_allowlist_tamper.py"}"'},
-        ],
-    },
-    {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-            {"type": "command", "command": f'"{py}" -B "{hd / "guard_destructive_git.py"}"'},
-        ],
-    },
-]
 hooks = data.setdefault("hooks", {})
-pre = [e for e in hooks.get("PreToolUse", []) if not any(k in json.dumps(e) for k in ("guard_secrets.py", "guard_allowlist_tamper.py", "guard_destructive_git.py"))]
-pre.extend(new_entries)
-hooks["PreToolUse"] = pre
+if want_safety:
+    new_entries = [
+        {
+            "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell",
+            "hooks": [
+                {"type": "command", "command": f'"{py}" -B "{hd / "guard_secrets.py"}"'},
+                {"type": "command", "command": f'"{py}" -B "{hd / "guard_allowlist_tamper.py"}"'},
+            ],
+        },
+        {
+            "matcher": "Bash|PowerShell",
+            "hooks": [
+                {"type": "command", "command": f'"{py}" -B "{hd / "guard_destructive_git.py"}"'},
+            ],
+        },
+    ]
+    pre = [e for e in hooks.get("PreToolUse", []) if not any(k in json.dumps(e) for k in ("guard_secrets.py", "guard_allowlist_tamper.py", "guard_destructive_git.py"))]
+    pre.extend(new_entries)
+    hooks["PreToolUse"] = pre
+if want_cont:
+    tc_script = hd / "task_continuity.py"
+    for evt in ("StopFailure", "SessionStart", "PreCompact", "PostCompact"):
+        existing = [e for e in hooks.get(evt, []) if "task_continuity.py" not in json.dumps(e)]
+        existing.append({"hooks": [{"type": "command", "command": f'"{py}" -B "{tc_script}" --event {evt}'}]})
+        hooks[evt] = existing
 sp.parent.mkdir(parents=True, exist_ok=True)
 sp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print("  [HOOKS-UPDATED]", sp)

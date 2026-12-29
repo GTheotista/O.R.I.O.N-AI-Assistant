@@ -36,6 +36,8 @@ CONTROL_PLANE_FILES = (
     "skills/orion/scripts/hooks/guard_secrets.py",
     "skills/orion/scripts/hooks/guard_destructive_git.py",
     "skills/orion/scripts/hooks/guard_allowlist_tamper.py",
+    "skills/orion/scripts/hooks/task_continuity.py",
+    "skills/orion/scripts/task_checkpoint.py",
     "integrations/antigravity/scripts/orion_ag_guard.py",
 )
 

@@ -39,6 +39,7 @@ param(
 
     [switch]$CleanLegacy,
     [switch]$InstallHooks,
+    [switch]$InstallContinuityHooks,
     [switch]$InstallEnv,
     [switch]$UseFloating,
     [switch]$InstallApps,
@@ -166,6 +167,7 @@ Write-Host "  Scope        : $Scope ($BaseDir)"
 Write-Host "  Targets      : $($SelectedTargets -join ', ')"
 Write-Host "  CleanLegacy  : $CleanLegacy"
 Write-Host "  InstallHooks : $InstallHooks"
+Write-Host "  Continuity   : $InstallContinuityHooks (opt-in)"
 Write-Host "  InstallEnv   : $InstallEnv"
 Write-Host "  InstallApps  : $InstallApps"
 Write-Host "  Update       : $Update"
@@ -173,7 +175,7 @@ Write-Host "  NoUpdate     : $NoUpdate"
 Write-Host "  DryRun       : $DryRun"
 Write-Host ""
 
-$deferHooks = $HasClaude -and $InstallHooks
+$deferHooks = $HasClaude -and ($InstallHooks -or $InstallContinuityHooks)
 # 1. Claude Code skills + agents
 if ($HasClaude) {
     Write-Host "[1/5] Installing ORION v2.1 into Claude Code ($ClaudeDir)..."
@@ -387,16 +389,22 @@ if ($InstallEnv) {
     Write-Host "[3/5] Skipped Python 'data ai' kernel setup (pass -InstallEnv to install)."
 }
 
-# 3b. Merge PreToolUse safety hooks AFTER .venv creation so hooks prefer the repo venv Python
+# 3b. Merge PreToolUse safety hooks (and optional opt-in Task Continuity hooks) AFTER .venv creation
 if ($deferHooks) {
-    Write-Host "  Configuring PreToolUse safety hooks..."
     $settingsPath = Join-Path $ClaudeDir "settings.json"
     $hooksDir = Join-Path $ClaudeDir "skills\orion\scripts\hooks"
     $pyForHooks = Join-Path $RepoRoot ".venv\Scripts\python.exe"
     if (-not (Test-Path $pyForHooks)) { $pyForHooks = "python" }
+    $wantSafety = if ($InstallHooks) { "1" } else { "0" }
+    $wantCont = if ($InstallContinuityHooks) { "1" } else { "0" }
 
     if ($DryRun) {
-        Write-Host "  [MERGE-HOOKS] $settingsPath (matcher: Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell)"
+        if ($InstallHooks) {
+            Write-Host "  [MERGE-HOOKS] $settingsPath (PreToolUse matcher: Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell)"
+        }
+        if ($InstallContinuityHooks) {
+            Write-Host "  [MERGE-CONTINUITY-HOOKS] $settingsPath (opt-in: StopFailure, SessionStart, PreCompact, PostCompact)"
+        }
         Write-Host "  [PYTHON]      $pyForHooks"
     } else {
         if (Test-Path $settingsPath) {
@@ -409,39 +417,54 @@ import json, pathlib, sys
 sp = pathlib.Path(sys.argv[1])
 hooks_dir = pathlib.Path(sys.argv[2])
 py = sys.argv[3]
+want_safety = sys.argv[4] == "1"
+want_cont = sys.argv[5] == "1"
 data = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
-new_entries = [
-    {
-        "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell",
-        "hooks": [
-            {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_secrets.py"}"'},
-            {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_allowlist_tamper.py"}"'},
-        ],
-    },
-    {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-            {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_destructive_git.py"}"'},
-        ],
-    },
-]
 hooks = data.setdefault("hooks", {})
-pre = hooks.get("PreToolUse", [])
-pre = [
-    e for e in pre
-    if "guard_secrets.py" not in json.dumps(e)
-    and "guard_allowlist_tamper.py" not in json.dumps(e)
-    and "guard_destructive_git.py" not in json.dumps(e)
-]
-pre.extend(new_entries)
-hooks["PreToolUse"] = pre
+
+if want_safety:
+    new_entries = [
+        {
+            "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell",
+            "hooks": [
+                {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_secrets.py"}"'},
+                {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_allowlist_tamper.py"}"'},
+            ],
+        },
+        {
+            "matcher": "Bash|PowerShell",
+            "hooks": [
+                {"type": "command", "command": f'"{py}" -B "{hooks_dir / "guard_destructive_git.py"}"'},
+            ],
+        },
+    ]
+    pre = [
+        e for e in hooks.get("PreToolUse", [])
+        if "guard_secrets.py" not in json.dumps(e)
+        and "guard_allowlist_tamper.py" not in json.dumps(e)
+        and "guard_destructive_git.py" not in json.dumps(e)
+    ]
+    pre.extend(new_entries)
+    hooks["PreToolUse"] = pre
+
+if want_cont:
+    tc_script = hooks_dir / "task_continuity.py"
+    for evt in ("StopFailure", "SessionStart", "PreCompact", "PostCompact"):
+        existing = [e for e in hooks.get(evt, []) if "task_continuity.py" not in json.dumps(e)]
+        existing.append({
+            "hooks": [
+                {"type": "command", "command": f'"{py}" -B "{tc_script}" --event {evt}'},
+            ]
+        })
+        hooks[evt] = existing
+
 sp.parent.mkdir(parents=True, exist_ok=True)
 sp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print("  [HOOKS-UPDATED]", sp)
 '@
-        $pyCode | & $pyForHooks -B - $settingsPath $hooksDir $pyForHooks
+        $pyCode | & $pyForHooks -B - $settingsPath $hooksDir $pyForHooks $wantSafety $wantCont
         if ($LASTEXITCODE -ne 0) {
-            throw "Failed to merge PreToolUse hooks into '$settingsPath' (exit $LASTEXITCODE)."
+            throw "Failed to merge hooks into '$settingsPath' (exit $LASTEXITCODE)."
         }
     }
 }

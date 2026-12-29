@@ -65,7 +65,7 @@ Approval of the plan is not approval of the consequential actions inside it — 
 
 ## Task Continuity & Recovery (cross-skill protocol)
 
-**Status:** architectural contract (design-approved; automated checkpoint writer and lifecycle hooks are **not** provisioned until implemented and verified). This is a cross-skill protocol, **not** a separate skill.
+**Status:** implemented as opt-in tooling (`scripts/task_checkpoint.py` CLI + `scripts/hooks/task_continuity.py` lifecycle hook handler; registered **only** when the user passes `-InstallContinuityHooks` / `--install-continuity-hooks` in `setup.ps1` / `setup.sh`, **default OFF**). This is a cross-skill protocol, **not** a separate skill.
 
 - **Two-layer state:**
   1. **Work Checkpoint** (primary source of truth): objective, scope, confirmed decisions, verified milestones, Git/working-tree fingerprint, tests, operation ledger (`NOT_STARTED | IN_PROGRESS | SUCCEEDED | FAILED | UNKNOWN`), risks, and next action. Stored locally outside Git by default (`<ORION_STATE_HOME>/tasks/<project_fingerprint>/<task_id>/`).

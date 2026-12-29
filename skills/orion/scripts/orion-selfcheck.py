@@ -1378,6 +1378,35 @@ def check_v21_scripts() -> None:
         "planning-protocol.md defines Task Continuity & Recovery with CLEAN_RESUME default",
     )
 
+    tc_script = ORION_ROOT / "scripts" / "task_checkpoint.py"
+    th_script = ORION_ROOT / "scripts" / "hooks" / "task_continuity.py"
+    if not tc_script.is_file() or not th_script.is_file():
+        record("task_continuity.checkpoint_schema", False, "task_checkpoint.py or task_continuity.py missing")
+        record("task_continuity.hook_contract", False, "task_checkpoint.py or task_continuity.py missing")
+        record("task_continuity.no_auto_replay", False, "task_checkpoint.py or task_continuity.py missing")
+    else:
+        tc_src = tc_script.read_text(encoding="utf-8")
+        th_src = th_script.read_text(encoding="utf-8")
+        schema_ok = all(tok in tc_src for tok in ("orion.task-checkpoint/1", "REQUIRED_FIELDS", "atomic_write_bytes", "load_latest_valid", "compute_project_fingerprint", "redact_obj"))
+        record(
+            "task_continuity.checkpoint_schema",
+            schema_ok,
+            "task_checkpoint.py enforces schema, atomic write, checksum fallback, fingerprint isolation, and redaction",
+        )
+        hook_ok = all(tok in th_src for tok in ("handle_stop_failure", "handle_session_start", "handle_pre_compact", "handle_post_compact", "log_only_no_retry"))
+        record(
+            "task_continuity.hook_contract",
+            hook_ok,
+            "task_continuity.py implements StopFailure (log-only), SessionStart, PreCompact (bounded), and PostCompact (digest-only)",
+        )
+        forbidden = [tok for tok in ("import socket", "import urllib", "import requests", "import httpx") if tok in tc_src or tok in th_src]
+        no_restore_sub = '"restore"' not in tc_src and "def restore" not in tc_src
+        record(
+            "task_continuity.no_auto_replay",
+            not forbidden and no_restore_sub,
+            f"forbidden network/restore found: {forbidden}" if (forbidden or not no_restore_sub) else "task continuity scripts perform zero network I/O, retries, or silent repo restore",
+        )
+
 
 def main() -> int:
     verbose = "--verbose" in sys.argv
