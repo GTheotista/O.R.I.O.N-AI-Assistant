@@ -10,12 +10,15 @@ from pathlib import Path
 import conftest_paths
 
 
+TEXT_SUFFIXES = {".md", ".py", ".sh", ".ps1", ".json", ".yaml", ".yml", ".txt", ".toml", ".cfg", ".ini", ".csv"}
+
+
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    data = path.read_bytes()
+    # Normalize CRLF -> LF for text files so hashes match on Windows and Linux CI.
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def parse_manifest(path: Path) -> dict[str, str]:

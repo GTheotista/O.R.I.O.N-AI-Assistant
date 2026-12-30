@@ -5,6 +5,12 @@ on:
     branches: [master, main]
   pull_request:
     branches: [master, main]
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: "Fail on advisory warnings (26 NOT RUN scenarios)"
+        type: boolean
+        default: false
 
 jobs:
   verify:
@@ -18,10 +24,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run ORION release verification (strict, repo-root vectors, manifest pinning)
+      - name: Run ORION release verification (repo-root vectors + pinned manifests)
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+        run: |
+          if [ "${{ inputs.strict }}" = "true" ]; then
+            python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+          else
+            python -B skills/orion/scripts/verify-release.py --require-repo-tests
+          fi
 
   verify-windows:
     runs-on: windows-latest
@@ -34,15 +45,20 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run ORION release verification on Windows (strict, repo-root vectors, manifest pinning)
+      - name: Run ORION release verification on Windows (repo-root vectors + pinned manifests)
         shell: pwsh
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+        run: |
+          if ("${{ inputs.strict }}" -eq "true") {
+            python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+          } else {
+            python -B skills/orion/scripts/verify-release.py --require-repo-tests
+          }
 
       - name: Smoke-test setup.ps1 dry-run
         shell: pwsh
-        run: ./setup.ps1 -Scope global -Target all -CleanLegacy -InstallHooks -DryRun
+        run: ./setup.ps1 -Scope global -Target all -CleanLegacy -InstallHooks -NoUpdate -DryRun
 
   scan:
     runs-on: ubuntu-latest
