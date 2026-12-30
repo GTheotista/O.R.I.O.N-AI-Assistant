@@ -193,6 +193,8 @@ orion/
 ## Contributing & Security
 
 - Report security issues or unsafe defaults privately — see [`SECURITY.md`](SECURITY.md).
+- For CLI helpers, multi-target installer flags, opt-in Task Continuity hooks, and external add-ons (`memora`, `graphify`), see [`readme-add-on.md`](readme-add-on.md).
+- For the latest objective quality, continuity, and overlap audit, see [`Audit.md`](Audit.md).
 - Never commit `.env*`, API keys, tokens, personal paths, `.venv/`, `_archive/`, or `graphify-out/`.
 
 ## License

@@ -1,8 +1,8 @@
 # ORION v2.1.0 — Final Audit Report
 
-**Tanggal audit:** `2026-12-30`
-**Repositori:** `orion-assistant` (branch `main`)
-**Release:** `v2.1.0` (*"Hardened & Multi-Target"*)
+**Tanggal audit:** `2026-12-30` *(re-audit pasca implementasi MIT `LICENSE` + Task Continuity opt-in)*
+**Repositori:** `orion-assistant` (branch `main`, baseline `fb9a45b`)
+**Release:** `v2.1.0` (*"Hardened & Multi-Target"*) · Panduan penggunaan CLI/add-on: [`readme-add-on.md`](readme-add-on.md)
 
 ---
 
@@ -14,7 +14,7 @@
 | **Overall Production-Readiness Score** *(Skills 25%, Agents 20%, Self-Check 20%, Tests/Scan 20%, Live R4 15%)* | **90.1 / 100** | **PASS (≥ 90%)** |
 | **Overlap Deskripsi Skill (Jaccard ≥ 0.20)** | **0 pasangan** | **PASS (bersih)** |
 | **Release Gate (`verify-release.py --require-repo-tests`)** | **exit 0** | **PASS** |
-| **Repo-Wide Secret / Path / Stray-Script Scan (`tests/scan_secrets.py`)** | **121 file, 0 temuan** | **PASS** |
+| **Repo-Wide Secret / Path / Stray-Script Scan (`tests/scan_secrets.py`)** | **125 file, 0 temuan** | **PASS** |
 
 ---
 
@@ -26,11 +26,11 @@
 | Specialist Agents (model-agnostic, 0 `model:` pin) | **11** | `orion-selfcheck.py` → `inventory.agents` PASS |
 | References (termasuk 4 Command Center) | **31** | `inventory.references` PASS |
 | Delivery Templates | **8** | `inventory.templates` PASS |
-| Distribution Files (exact SHA-256) | **100** | `tests/distribution-files.sha256.expected` PASS |
-| Control-Plane Guard Files (pinned SHA-256) | **5** | `skills/orion/scripts/hooks.sha256` & `tests/hooks.sha256.expected` PASS |
+| Distribution Files (exact SHA-256) | **102** | `tests/distribution-files.sha256.expected` PASS |
+| Control-Plane Guard & Continuity Files (pinned SHA-256) | **7** | `skills/orion/scripts/hooks.sha256` & `tests/hooks.sha256.expected` PASS |
 | `SKILL.md` Token Budget | **14,249 / 16,384 bytes** (~3,562 est. tokens) | PASS |
-| Structural Self-Check (`orion-selfcheck.py`) | **76 checks — 74 PASS, 0 FAIL, 2 WARN, 0 SKIP** | PASS (2 warning diharapkan: `links.home_paths` host-only & 26 `NOT RUN`) |
-| Automated Test Suite (`tests/test_*.py`) | **18 / 18 OK** | PASS |
+| Structural Self-Check (`orion-selfcheck.py`) | **79 checks — 77 PASS, 0 FAIL, 2 WARN, 0 SKIP** | PASS (2 warning diharapkan: `links.home_paths` host-only & 26 `NOT RUN`) |
+| Automated Test Suite (`tests/test_*.py`) | **24 / 24 OK** | PASS |
 
 ---
 
@@ -129,7 +129,68 @@ Total skenario di `references/behavioral-test-plan.md`: **57 skenario** — **29
 
 ---
 
-## 8. Batasan Jujur & Tindak Lanjut
+## 8. Kegunaan & Kesinambungan Antar Skill dan Agent
+
+Semua **26** skill non-ORION terdaftar lengkap di `SKILL.md` (`Skills missing: []`) dan `skill-routing-matrix.md` (`Skills missing: []`). Hanya 2 meta-skill (`agent-workflow-diagnostics`, `writing-skills`) yang sengaja tidak diikat ke satu agent domain karena dipakai lintas peran.
+
+### 8.1 Peta Kegunaan & Wiring (11 Agent ↔ 27 Skill)
+
+| Agent | Kegunaan Praktis | Skill / Playbook Utama | Handoff Kritis |
+|---|---|---|---|
+| `orion-orchestrator` | Router pusat: UUC, Discovery, Gate A/B, delegasi, integrasi, klaim akhir | `orion` + semua skill proses (`plan-and-execute`, `agent-dispatch`, `context-and-token-budget`, `git-workflow`, `code-review-cycle`, `verification-before-completion`) | Delegasi ke 10 agent spesialis (bukan mengerjakan sendiri) |
+| `ai-engineer` | Sistem LLM, RAG, agent, Google ADK, MCP, efisiensi request API, triage HTTP 400 | `ai-rag-and-eval`, `ai-agent-and-mcp`, `llm-request-efficiency`, `claude-api-error-triage`, `security-review` | Implementasi kode → `software-engineer`; auth/SSO → `claude-code-auth`; ML klasik → `ml-engineer` |
+| `data-scientist` | EDA, audit kualitas data, uji hipotesis, A/B power, inferensi kausal (DAG/estimand) | `ds-eda-and-statistics`, `verification-before-completion` | Training/serving → `ml-engineer`; ETL → `data-engineer`; deck/memo bisnis → `business-analyst` |
+| `ml-engineer` | Training bebas leakage, baseline-first, reproduksibilitas, serving, drift, rollback model | `ml-experiment-lifecycle`, `verification-before-completion` | Desain kausal → `data-scientist`; container Cloud Run → `platform-engineer`; LLM/RAG → `ai-engineer` |
+| `business-analyst` | KPI tree/SQL, exec memo/ROI/BRD-PRD, presentasi `.pptx` + ledger, dokumen PDF/DOCX/OCR → RTM | `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting`, `project-document-intelligence` | Klaim eksternal → `research-analyst`; inferensi/CI → `data-scientist`; review angka → `quality-reviewer` |
+| `data-engineer` | Ingestion, ETL/ELT, kontrak skema, idempotensi, DQ gates, lineage, backfill/replay | `de-pipeline-and-dq`, `verification-before-completion` | Analisis statistik → `data-scientist`; deploy layanan Cloud Run → `platform-engineer` |
+| `platform-engineer` | Container build, Artifact Registry, Cloud Build, Cloud Run canary/rollback, CI/CD, kuota/spend | `cloud-deploy-and-release`, `security-review`, `karpathy-engineering-principles`, `git-workflow` | Commit/push/tag → `git-release-manager`; kode aplikasi → `software-engineer`; review pra-deploy → `quality-reviewer` |
+| `software-engineer` | Kode aplikasi, API, integrasi, skrip helper/hook, refactor minimal, TDD | `karpathy-engineering-principles`, `test-driven-development`, `systematic-debugging`, `code-review-cycle`, `security-review`, `verification-before-completion` | Deploy Cloud Run → `platform-engineer`; Git closeout → `git-release-manager` |
+| `research-analyst` | Riset teknis/ilmiah bersumber dengan URL + tanggal, perbandingan metode/vendor | `context-and-token-budget`, `verification-before-completion` (plus web tools) | Review deliverable → `quality-reviewer`; analisis repo → `software-engineer` |
+| `quality-reviewer` | Audit independen **read-only** terhadap acceptance criteria & keamanan (`P0`–`P3`) | `code-review-cycle`, `security-review`, `verification-before-completion` | Perbaikan temuan → `software-engineer` (dilarang mengedit file sendiri) |
+| `git-release-manager` | Preflight Git, fetch, fast-forward-only sync, scoped commit, push aman | `git-workflow`, `verification-before-completion` | Engineering / edit file → `software-engineer` |
+
+### 8.2 Alur Kesinambungan End-to-End
+
+1. **Intake & Disambiguasi:** `/orion` → `orion/SKILL.md` → `pctf-workflow.md` (termasuk **Non-Natural-Language Input Handling**) → **UUC** → **Gate A**.
+2. **Planning & Continuity:** `plan-and-execute` (spec-anchor `D-xxx`) → **Gate B** → `task_checkpoint.py` / `task_continuity.py` (opt-in) untuk task panjang/mutating/eksternal.
+3. **Eksekusi Terspesialisasi:** `agent-dispatch` (task packet 10 field) → domain skill + `karpathy-engineering-principles` + `test-driven-development` / `systematic-debugging`.
+4. **Verifikasi & Keamanan:** `verification-before-completion` → `code-review-cycle` + `security-review` (`quality-reviewer` read-only) → `verify-release.py --require-repo-tests` + `tests/scan_secrets.py`.
+5. **Delivery & Closeout:** `git-workflow` (`git-release-manager`) → `delivery-report.md` (atau `presentation-drafting` / `ba-storytelling-and-specs` untuk stakeholder).
+
+---
+
+## 9. Analisis Tumpang Tindih (Skill & Agent Overlap)
+
+### 9.1 Pengukuran Kuantitatif (Pairwise Jaccard)
+
+- **Skill descriptions (351 pasangan):** **0 pasangan ≥ 0.20**; **0 pasangan ≥ 0.10**. Skor tertinggi:
+  1. `0.094` — `cloud-deploy-and-release` ↔ `ml-experiment-lifecycle` *(kata bersama: `back`, `deploying`, `rolling`)*
+  2. `0.089` — `presentation-drafting` ↔ `project-document-intelligence` *(kata bersama: `analysis`, `markdown`, `plus`, `pptx`)*
+  3. `0.086` — `claude-api-error-triage` ↔ `llm-request-efficiency` *(kata bersama: `anthropic`, `api`, `requests`, `routing`, `without`)*
+  4. `0.083` — `ai-rag-and-eval` ↔ `de-pipeline-and-dq` *(kata bersama: `building`, `debugging`, `pipelines`)*
+  5. `0.080` — `agent-dispatch` ↔ `plan-and-execute` *(kata bersama: `approved`, `plan`)*
+- **Agent positive scopes (55 pasangan):** **0 pasangan ≥ 0.20**; skor tertinggi:
+  1. `0.106` — `data-scientist` ↔ `quality-reviewer` *(kata umum: `analysis`, `artifact`, `report`, `set`, `stated`)*
+  2. `0.098` — `quality-reviewer` ↔ `software-engineer` *(kata umum: `artifact`, `path`, `residual`, `risk`, `stated`)*
+  3. `0.080` — `orion-orchestrator` ↔ `quality-reviewer` *(kata umum: `artifact`, `delivery`, `evidence`, `report`)*
+
+### 9.2 Evaluasi Batas Kualitatif (Pasangan Paling Dekat)
+
+| Pasangan Berdekatan | Potensi Tumpang Tindih | Batas Pemisah (Status) |
+|---|---|---|
+| `context-and-token-budget` ↔ `llm-request-efficiency` | Sama-sama bicara "efisiensi/cost" | **Bersih.** Pertama = ukuran *context window* / cegah baca ulang file; kedua = *jumlah HTTP request provider*, caching, routing, & budget API. |
+| `presentation-drafting` ↔ `ba-storytelling-and-specs` ↔ `project-document-intelligence` | Sama-sama milik `business-analyst` & terkait dokumen/presentasi | **Bersih.** `project-document-intelligence` = **input** (ekstrak PDF/DOCX/PPTX → RTM); `ba-storytelling-and-specs` = memo/ROI/BRD-PRD/BI spec; `presentation-drafting` = **output deck `.pptx`** + visual QA. |
+| `claude-api-error-triage` ↔ `llm-request-efficiency` ↔ `claude-code-auth` | Sama-sama menyebut API Claude | **Bersih.** `triage` = klasifikasi HTTP 400 A–F & routing; `efficiency` = kurangi biaya/request; `auth` = login/SSO/MFA/401/403. |
+| `cloud-deploy-and-release` ↔ `ml-experiment-lifecycle` ↔ `de-pipeline-and-dq` | Sama-sama punya "deploy/rollback" | **Bersih.** `cloud-deploy` = Cloud Run container/digest/traffic shift (`platform-engineer`); `ml-lifecycle` = model artifact/drift (`ml-engineer`); `de-pipeline` = ETL/DQ/backfill (`data-engineer`). |
+| `code-review-cycle` ↔ `security-review` | Sering dipakai bersamaan pada diff | **Komplementer (bukan duplikat).** `code-review-cycle` = alur minta/terima review umum (`P0`–`P3`); `security-review` = lensa keamanan mendalam (FP Check, sharp edges, supply chain, variant scan). |
+| `plan-and-execute` ↔ `agent-dispatch` | Sama-sama menjalankan plan yang disetujui | **Bersih.** `plan-and-execute` = menulis plan (spec-anchor GSD) & eksekusi **inline**; `agent-dispatch` = delegasi paralel/terisolasi dengan task packet 10 field. |
+| `orion` (skill) ↔ `orion-orchestrator` (agent) | Peran orkestrasi utama | **Komplementer arsitektural.** `orion` = instruksi/router master yang selalu dimuat; `orion-orchestrator` = definisi agent/subagent dengan boundary penuh. |
+
+**Kesimpulan audit tumpang tindih:** **tidak ada tumpang tindih destruktif atau duplikasi skill/agent** di ORION v2.1. Setiap pasangan berdekatan memiliki garis batas eksplisit (`Scope Boundary` / `Not for:` / `Handoff`), dengan skor Jaccard maksimal **`0.094`** (skill) dan **`0.106`** (agent).
+
+---
+
+## 10. Batasan Jujur & Tindak Lanjut
 
 - **26 skenario `NOT RUN`** (`L`, `DOC-01..15`, `GF-05`, `GF-08..15`, `NNL-03`) tetap terbuka untuk eksekusi live sesi interaktif berikutnya.
 - **`-Target memora`** tetap default OFF dan tidak di-vendor (`LICENSE` MIT sudah ditambahkan di root repo; Memora berlisensi `AGPL-3.0`, sehingga tetap diinstal terpisah oleh pengguna).
