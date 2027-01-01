@@ -29,7 +29,16 @@ import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from xml.etree import ElementTree
+from xml.etree import ElementTree as _StdElementTree
+
+try:
+    from defusedxml import ElementTree as SafeElementTree  # type: ignore[import-untyped]
+    _HAVE_DEFUSEDXML = True
+except ImportError:
+    SafeElementTree = _StdElementTree
+    _HAVE_DEFUSEDXML = False
+
+MAX_ZIP_UNCOMPRESSED_BYTES = 100 * 1024 * 1024  # 100 MiB zip-bomb guard
 
 # --------------------------------------------------------------------- config --
 
@@ -214,11 +223,14 @@ def _docx_python(path: Path) -> tuple[str, dict]:
 
 def _docx_stdlib(path: Path) -> tuple[str, dict]:
     with zipfile.ZipFile(path) as archive:
+        total_uncompressed = sum(info.file_size for info in archive.infolist())
+        if total_uncompressed > MAX_ZIP_UNCOMPRESSED_BYTES:
+            raise RuntimeError(f"docx uncompressed payload exceeds {MAX_ZIP_UNCOMPRESSED_BYTES} bytes safety cap")
         try:
             xml = archive.read("word/document.xml")
         except KeyError as exc:
             raise RuntimeError("word/document.xml missing") from exc
-    root = ElementTree.fromstring(xml)
+    root = SafeElementTree.fromstring(xml)
     body = root.find(f"{W_NS}body")
     if body is None:
         raise RuntimeError("document body not found")
@@ -310,6 +322,9 @@ def _pptx_python(path: Path) -> tuple[str, dict]:
 
 def _pptx_stdlib(path: Path) -> tuple[str, dict]:
     with zipfile.ZipFile(path) as archive:
+        total_uncompressed = sum(info.file_size for info in archive.infolist())
+        if total_uncompressed > MAX_ZIP_UNCOMPRESSED_BYTES:
+            raise RuntimeError(f"pptx uncompressed payload exceeds {MAX_ZIP_UNCOMPRESSED_BYTES} bytes safety cap")
         names = archive.namelist()
         slide_names = [
             n for n in names
@@ -321,7 +336,7 @@ def _pptx_stdlib(path: Path) -> tuple[str, dict]:
         parts = [f"# {path.name}", ""]
         slides = 0
         for name in slide_names:
-            root = ElementTree.fromstring(archive.read(name))
+            root = SafeElementTree.fromstring(archive.read(name))
             texts = [(node.text or "") for node in root.iter(f"{A_NS}t")]
             index = int(re.search(r"(\d+)\.xml$", name).group(1))
             parts.append(f"## Slide {index}")

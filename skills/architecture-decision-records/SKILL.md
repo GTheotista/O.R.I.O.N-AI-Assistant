@@ -59,6 +59,13 @@ Every ADR instantiated from `orion/templates/adr.md` must cover:
 - Host denial when writing ADR files -> stop immediately and report `BLOCKED`.
 - Never inline secrets, keys, tokens, or `.env*` values inside ADRs.
 
+## Anti-Patterns
+
+- Creating a second competing ADR template instead of reusing `skills/orion/templates/adr.md`.
+- Self-marking a new ADR as `ACCEPTED` without explicit stakeholder approval.
+- Deleting or overwriting an `ACCEPTED` ADR instead of superseding it with a new sequential ID.
+- Fabricating vendor costs, benchmarks, or SLAs to justify a preferred option.
+
 ## Output Artifact
 
 One or more sequential ADR Markdown files built from `orion/templates/adr.md`, plus an updated ADR index table linking decisions to `D-xxx`, requirements, risks, and rollback triggers.

@@ -67,6 +67,13 @@ Verify alongside the 13 dimensions:
 - Artifact unreadable, incomplete, or host denies read -> report `BLOCKED` (never wrap/retry).
 - Never edit or patch files during review; remediation returns to `solution-architect` or the owning specialist.
 
+## Anti-Patterns
+
+- Issuing an unsupported "LGTM" without checking all 13 dimensions or listing checks not performed.
+- Editing architecture, OSB, ADR, or code files during an independent read-only review.
+- Inflating unverified hypotheses to `P0`/`P1` without `path:line`/section evidence.
+- Treating fabricated cost, latency, or SLA figures as `VERIFIED`.
+
 ## Output Artifact
 
 Severity-ranked (`P0`–`P3`) read-only architecture review report covering the 13 dimensions, traceability/honesty checks, checks not performed, residual risk, and explicit disposition.

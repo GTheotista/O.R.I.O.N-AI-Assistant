@@ -5,6 +5,8 @@ description: Use when running repository Git operations — preflight, fast-forw
 
 # Git Workflow
 
+Owner agent: `git-release-manager` (Git inspection, safe sync, and scoped commits/pushes only).
+
 Consolidates `git-lifecycle`, `using-git-worktrees`, and `finishing-development-branch`. Canonical policy owner: `orion/references/git-lifecycle.md`.
 
 ## 1. Preflight (Before Editing)

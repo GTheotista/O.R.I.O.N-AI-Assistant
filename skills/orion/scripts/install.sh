@@ -16,7 +16,7 @@ DRY_RUN=0
 NO_BACKUP=0
 UPDATE=0
 NO_UPDATE=0
-DEFAULT_PACKAGE_REPO="GTheotista/O.R.I.O.N-AI-Assistant"
+DEFAULT_PACKAGE_REPO="GTheotista/ORION-AI-Assistant"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -145,6 +145,8 @@ download_package() {
     return 1
   fi
   mkdir -p "$workdir"
+  echo "  [WARN] Remote archive dari branch 'main' belum diverifikasi checksum/signature (audit AUD-03)." >&2
+  echo "         Untuk keamanan supply-chain penuh, lebih disarankan memakai 'git pull --ff-only' atau release tag terverifikasi." >&2
   if ! curl -fsSL --max-time 180 "https://api.github.com/repos/$slug/tarball/main" -o "$workdir/orion-package.tar.gz"; then
     echo "  [WARN] Package GitHub gagal diunduh." >&2
     return 1
@@ -318,15 +320,41 @@ copy_agent() {
   cp "$src" "$dst"
 }
 
+rollback_from_backup() {
+  if [[ "$DRY_RUN" -eq 0 && "$NO_BACKUP" -eq 0 && -d "$BACKUP_DIR" ]]; then
+    echo "  [ROLLBACK] Copy gagal; memulihkan dari backup $BACKUP_DIR ..." >&2
+    if [[ -d "$BACKUP_DIR/skills" ]]; then
+      for b in "$BACKUP_DIR/skills"/*/; do
+        [[ -d "$b" ]] || continue
+        local name
+        name="$(basename "$b")"
+        mkdir -p "$DEST_SKILLS/$name"
+        cp -r "$b/." "$DEST_SKILLS/$name/"
+      done
+    fi
+    if [[ -d "$BACKUP_DIR/agents" ]]; then
+      for b in "$BACKUP_DIR/agents"/*.md; do
+        [[ -f "$b" ]] || continue
+        cp "$b" "$DEST_AGENTS/"
+      done
+    fi
+    echo "  [ROLLBACK] Pemulihan selesai." >&2
+  fi
+}
+
 skill_count=0
 agent_count=0
-for d in "$SRC_SKILLS"/*/; do
-  [[ -f "$d/SKILL.md" ]] && copy_skill "${d%/}"
-done
-
-for f in "$SRC_AGENTS"/*.md; do
-  [[ -f "$f" ]] && copy_agent "$f"
-done
+if ! {
+  for d in "$SRC_SKILLS"/*/; do
+    [[ -f "$d/SKILL.md" ]] && copy_skill "${d%/}"
+  done
+  for f in "$SRC_AGENTS"/*.md; do
+    [[ -f "$f" ]] && copy_agent "$f"
+  done
+}; then
+  rollback_from_backup
+  exit 1
+fi
 
 # ------------------------------------------------- user profile (name) ---
 

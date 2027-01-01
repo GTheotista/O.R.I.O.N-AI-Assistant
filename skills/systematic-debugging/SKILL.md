@@ -27,6 +27,13 @@ Establish root cause **before** proposing or applying a patch. Do not retry deni
 
 If three distinct fixes fail to resolve the issue, stop patching, summarize observed facts, and question the underlying architecture or assumptions with the user.
 
+## Anti-Patterns
+
+- Patching symptoms blindly without reproducing the failure and isolating root cause first.
+- Stacking more than three speculative fixes without stopping to question assumptions.
+- Dumping unredacted stack traces/logs containing secrets or PII.
+- Retrying host-denied test or diagnostic commands through shell/interpreter wrappers.
+
 ## Output Artifact
 
 ```text

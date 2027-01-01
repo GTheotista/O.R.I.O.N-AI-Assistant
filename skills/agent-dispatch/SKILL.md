@@ -5,6 +5,8 @@ description: Use when delegating bounded tasks from an approved plan to speciali
 
 # Agent Dispatch
 
+Owner agent: `orion-orchestrator` (dispatches specialist agents using the canonical 10-field Task Packet).
+
 Consolidates `subagent-driven-development` and `parallel-agent-dispatch`.
 
 ## 1. Dispatch Gate

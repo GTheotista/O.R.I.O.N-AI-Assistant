@@ -36,6 +36,13 @@ Diagnose using observable evidence (transcripts, diffs, tool logs, exit codes) �
 - If session logs or token telemetry are unavailable, state `UNKNOWN` and do not invent timings, token counts, or timelines.
 - Never inspect credential files or `.env*` contents while diagnosing a session.
 
+## Anti-Patterns
+
+- Guessing hidden model state or inventing timings/token counts when logs are absent.
+- Adding broad prose reminders instead of promoting recurring failures (≥2×) into deterministic checks.
+- Reading `.env*` or credential files while inspecting failed session transcripts.
+- Re-testing only the failing case without a non-applicable regression case.
+
 ## Output Artifact
 
 ```yaml

@@ -42,6 +42,13 @@ Never rely on prompt prose alone for `P0` boundaries:
 - **Fail fast on denial:** return explicit `BLOCKED` status; never let the agent wrap/retry denied calls.
 - Log trace IDs, tool name, latency, status, and token cost — **redacting secret values and PII**.
 
+## Anti-Patterns
+
+- Building an open-ended autonomous agent loop when a fixed pipeline or explicit workflow suffices.
+- Exposing unrestricted raw shell or arbitrary SQL execution through MCP tools.
+- Relying on system-prompt prose alone for `P0` security boundaries instead of deterministic hooks/RBAC.
+- Allowing retrieved documents or external tool output to trigger mutating calls without approval.
+
 ## Output Artifact
 
 Agent graph / MCP tool schema contract + security/guardrail checklist + contract/eval test suite results + latency/cost & failure-mode notes.

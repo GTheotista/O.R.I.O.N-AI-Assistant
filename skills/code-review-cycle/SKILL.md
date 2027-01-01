@@ -5,6 +5,8 @@ description: Use when requesting an independent, risk-focused review of a meanin
 
 # Code Review Cycle
 
+Owner agent: `quality-reviewer` (read-only independent review; remediation handed off to `software-engineer`).
+
 Consolidates `requesting-code-review` and `receiving-code-review`. Use `security-review` alongside this skill for any change touching auth, secrets, APIs, SQL, LLM/MCP tools, configs, or dependencies.
 
 ## 1. Requesting Review

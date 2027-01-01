@@ -3,7 +3,7 @@
   "displayName": "ORION v3.0",
   "version": "3.0.0",
   "description": "Operational Reasoning & Intelligence Optimization Network — Beyond Data. Beyond Intelligence. Bundles 38 skills (14 process + 23 AI/DS/ML/BA/DE/Platform/Solution-Architecture/QA/Security/SRE/API/Ops playbooks incl. architecture-diagrams & OSB + master router), 14 agents (13 specialists incl. solution-architect, security-architect & qa-architect + orchestrator), mandatory routing rules, OSB & ADR templates, and hardened PreToolUse safety guards.",
-  "repository": "https://github.com/GTheotista/O.R.I.O.N-AI-Assistant",
+  "repository": "https://github.com/GTheotista/ORION-AI-Assistant",
   "suggestedPrompts": [
     "/orion Review this project architecture and recommend improvements",
     "Run a leakage-safe EDA and A/B test plan using ORION's data-scientist playbook",

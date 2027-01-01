@@ -4,6 +4,15 @@ All notable changes to **ORION** are documented in this file.
 
 ## [3.0.0] — 2027-01-01 — *"Solution Architecture & Blueprint"*
 
+### Fixed (Deep Technical Audit Remediations)
+- **Installer bootstrap parity (`AUD-02`, `AUD-09`, `AUD-12`):** added `security-architect` and `qa-architect` to portable bootstrap lists in `setup.ps1` and `setup.sh`, added `Continuity` status banner to `setup.sh`, and extended `tests/test_solution_architect_integration.py` to assert all 13 specialists appear in every bootstrap file.
+- **Installer repo slug, checksum warning & rollback (`AUD-03`):** updated moved slug `GTheotista/O.R.I.O.N-AI-Assistant` → `GTheotista/ORION-AI-Assistant` in `install.ps1`, `install.sh`, `integrations/antigravity/plugin.json`, and `integrations/antigravity/README.md`; added explicit unverified-archive warning on branch downloads and automatic backup rollback on copy errors.
+- **Antigravity plugin stale pruning (`AUD-05`):** updated `integrations/antigravity/build_plugin.py` to prune deleted/renamed skill directories and agent files inside ORION-managed plugin bundles (with regression assertions).
+- **Document extractor XML & ZIP hardening (`AUD-06`):** `skills/project-document-intelligence/scripts/extract_documents.py` now prefers `defusedxml.ElementTree` when installed (with stdlib fallback) and enforces a 100 MiB uncompressed ZIP safety cap.
+- **Stale metadata cleanup (`AUD-04`, `AUD-13`):** updated `.github/workflows/ci.yml` (`26` → `35 NOT RUN`), `skills/orion/README.md` (`11` → `14` agents with honest `K.json` scope note), and `integrations/antigravity/README.md`.
+- **Manual guard-parity patch plan (`AUD-01`, `AUD-10`):** documented exact surgical diffs in `docs/guard-parity-patch-v3.0.1.md` (protected guard files were intentionally left untouched by the agent per active `PreToolUse` self-tamper rules).
+- **Cleanup & polish — Paket 3 (`AUD-14`–`AUD-16`, `AUD-18`, broken refs):** added explicit `Owner agent:` lines to `agent-dispatch`, `code-review-cycle`, `git-workflow`, `plan-and-execute`, and `security-review`; added concise `Anti-Patterns` (and `Output Artifact` on `project-document-intelligence`) to 10 older skills; added `Single writer` to `agents/orion-orchestrator.md`; updated `orion-selfcheck.py` to cleanly `SKIP` `behavioural.evidence_resolves_to_artifact` on installed copies without `eval-logs/`; removed dangling `eval-logs/{CT-08,GF-04,GF-06}.json` links in `behavioral-test-plan.md`.
+
 ### Added (Option B Enrichment — 38 Skills, 14 Agents)
 - **Two new specialist agents (`agents/qa-architect.md`, `agents/security-architect.md`):** model-agnostic, enforcing byte-identical 10-field canonical Task-Packet Gate, 9-element `Agent report`, `Credentials`, `Denied commands`, `Untrusted content`, `Single writer`, and bounded `Tool boundary` clauses (14 agents total: 13 specialists + `orion-orchestrator`).
 - **Six new core non-overlapping skills (38 skills total: master + 14 process + 23 domain/ops/security):**

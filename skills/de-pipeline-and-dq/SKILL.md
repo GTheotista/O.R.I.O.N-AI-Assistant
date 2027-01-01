@@ -36,6 +36,13 @@ Decide failure behavior explicitly per gate: **halt & alert** (critical) vs **qu
 - Record run ID, source watermark, rows read/written/rejected, duration, status, and lineage link.
 - Document exact **backfill / replay** command for a historical date range without corrupting unaffected partitions.
 
+## Anti-Patterns
+
+- Using blind `INSERT` instead of idempotent partition overwrite / `MERGE` on natural keys.
+- Dropping poison records silently without a DLQ or logging raw PII/secrets in DLQ payloads.
+- Shipping warehouse tables without freshness, uniqueness, nullability, and volume DQ gates.
+- Running destructive backfills without documenting replay boundaries and rollback steps.
+
 ## Output Artifact
 
 ```yaml

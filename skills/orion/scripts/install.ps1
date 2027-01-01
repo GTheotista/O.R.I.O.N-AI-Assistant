@@ -45,7 +45,7 @@ if ($Update -and $NoUpdate) {
     throw "-Update and -NoUpdate are mutually exclusive."
 }
 
-$DefaultPackageRepo = "GTheotista/O.R.I.O.N-AI-Assistant"
+$DefaultPackageRepo = "GTheotista/ORION-AI-Assistant"
 
 if (-not $SourceRoot) {
     # scripts/install.ps1 -> skills/orion -> skills -> <orion-root>
@@ -148,6 +148,8 @@ function Get-RemotePackage {
     $extract = Join-Path $WorkDir "orion-package"
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Write-Host "  [WARN] Remote archive dari branch 'main' belum diverifikasi checksum/signature (audit AUD-03)."
+        Write-Host "         Untuk keamanan supply-chain penuh, lebih disarankan memakai 'git pull --ff-only' atau release tag terverifikasi."
         Invoke-WebRequest -Uri "https://github.com/$RepoSlug/archive/refs/heads/main.zip" -OutFile $zip -UseBasicParsing -TimeoutSec 180
         New-Item -ItemType Directory -Force -Path $extract | Out-Null
         Expand-Archive -Path $zip -DestinationPath $extract -Force
@@ -335,12 +337,34 @@ function Copy-WithBackup {
     }
 }
 
-foreach ($s in $SkillItems) {
-    Copy-WithBackup -Src $s.FullName -Dst (Join-Path $DestSkills $s.Name) -RelBackup "skills\$($s.Name)" -IsDir $true
-}
+try {
+    foreach ($s in $SkillItems) {
+        Copy-WithBackup -Src $s.FullName -Dst (Join-Path $DestSkills $s.Name) -RelBackup "skills\$($s.Name)" -IsDir $true
+    }
 
-foreach ($a in $AgentItems) {
-    Copy-WithBackup -Src $a.FullName -Dst (Join-Path $DestAgents $a.Name) -RelBackup "agents\$($a.Name)" -IsDir $false
+    foreach ($a in $AgentItems) {
+        Copy-WithBackup -Src $a.FullName -Dst (Join-Path $DestAgents $a.Name) -RelBackup "agents\$($a.Name)" -IsDir $false
+    }
+} catch {
+    if (-not $DryRun -and -not $NoBackup -and (Test-Path $BackupDir)) {
+        Write-Host "  [ROLLBACK] Copy gagal ($($_.Exception.Message)); memulihkan dari backup $BackupDir ..."
+        $bakSkills = Join-Path $BackupDir "skills"
+        if (Test-Path $bakSkills) {
+            Get-ChildItem -Path $bakSkills -Directory | ForEach-Object {
+                $targetSkill = Join-Path $DestSkills $_.Name
+                New-Item -ItemType Directory -Force -Path $targetSkill | Out-Null
+                Copy-Item -Path (Join-Path $_.FullName "*") -Destination $targetSkill -Recurse -Force
+            }
+        }
+        $bakAgents = Join-Path $BackupDir "agents"
+        if (Test-Path $bakAgents) {
+            Get-ChildItem -Path $bakAgents -File | ForEach-Object {
+                Copy-Item -Path $_.FullName -Destination (Join-Path $DestAgents $_.Name) -Force
+            }
+        }
+        Write-Host "  [ROLLBACK] Pemulihan selesai."
+    }
+    throw
 }
 
 # -------------------------------------------------- user profile (name) ---

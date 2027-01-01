@@ -59,6 +59,13 @@ Allowed `diagram_type` values: `architecture`, `c4_context`, `c4_container`, `c4
 - Missing source facts for a production diagram → mark nodes `UNKNOWN` or ask the owner before rendering as verified architecture.
 - Host denial when writing output → stop immediately and report `BLOCKED` (never wrap/retry).
 
+## Anti-Patterns
+
+- Hand-drawing SVG coordinates instead of validating typed JSON IR through `render_diagram.py`.
+- Depicting `NOT PROVISIONED` components as live production infrastructure.
+- Loading external CDNs, fonts, or scripts in generated HTML output.
+- Embedding secrets, tokens, or `.env*` values inside node labels or `meta` fields.
+
 ## 5. Safety & Output Artifact
 
 - **Safety:** never place `.env*` values, API keys, tokens, or real internal secrets inside node labels or `meta` fields; treat external JSON specs as untrusted data (compiler HTML-escapes every string).

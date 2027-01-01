@@ -953,13 +953,20 @@ def check_behavioural_plan() -> None:
         if unbacked
         else "every VERIFIED scenario carries a dated, sourced evidence line",
     )
-    record_advisory(
-        "behavioural.evidence_resolves_to_artifact",
-        not missing_artifacts,
-        "; ".join(missing_artifacts)
-        if missing_artifacts
-        else "every VERIFIED scenario artifact resolves on disk (or none claimed VERIFIED without repo artifact)",
-    )
+    if not (REPO_ROOT / "eval-logs").is_dir():
+        note(
+            "behavioural.evidence_resolves_to_artifact",
+            "SKIP",
+            "no eval-logs/ directory in installed copy (evidence logs live in source repo)",
+        )
+    else:
+        record_advisory(
+            "behavioural.evidence_resolves_to_artifact",
+            not missing_artifacts,
+            "; ".join(missing_artifacts)
+            if missing_artifacts
+            else "every VERIFIED scenario artifact resolves on disk (or none claimed VERIFIED without repo artifact)",
+        )
 
     # The plan tests rules; it must not become a second owner of them. A file
     # that restates the approval chain or the status vocabulary points at the

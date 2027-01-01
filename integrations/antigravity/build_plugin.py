@@ -102,10 +102,12 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
         shutil.copy2(banner, dest / "assets" / "orion-banner.jpg")
 
     # 2. Copy all skills intact (in-place + prune stale files per owned skill)
+    src_skill_names: set[str] = set()
     skill_count = 0
     for d in sorted(src_skills.iterdir()):
         if not d.is_dir() or not (d / "SKILL.md").is_file():
             continue
+        src_skill_names.add(d.name)
         target_skill = dest / "skills" / d.name
         shutil.copytree(
             d,
@@ -126,9 +128,16 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
                     pass
         skill_count += 1
 
+    # Prune deleted/renamed skill dirs inside this ORION-managed plugin bundle only.
+    for existing_dir in list((dest / "skills").iterdir()):
+        if existing_dir.is_dir() and existing_dir.name not in src_skill_names:
+            shutil.rmtree(existing_dir, ignore_errors=True)
+
     # 3. Convert all agents to Antigravity subagent schema (model-agnostic)
+    src_agent_names: set[str] = set()
     agent_count = 0
     for f in sorted(src_agents.glob("*.md")):
+        src_agent_names.add(f.name)
         txt = f.read_text(encoding="utf-8")
         parts = txt.split("---", 2)
         fm_raw = parts[1].strip() if len(parts) >= 3 else ""
@@ -166,6 +175,14 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
         )
         (dest / "agents" / f.name).write_text(new_fm + converted_body, encoding="utf-8")
         agent_count += 1
+
+    # Prune deleted/renamed agent files inside this ORION-managed plugin bundle only.
+    for existing_agent in list((dest / "agents").glob("*.md")):
+        if existing_agent.name not in src_agent_names:
+            try:
+                existing_agent.unlink()
+            except OSError:
+                pass
 
     return skill_count, agent_count
 

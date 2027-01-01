@@ -31,6 +31,13 @@ Claude Code login does **not** automatically authenticate Git, MCP servers, or c
 - Never request, print, read, persist, copy, or transmit passwords, API keys, OAuth tokens, browser codes, cookies, `.env*` values, or credential-store files.
 - If a host permission layer denies the status command, stop immediately, report `BLOCKED`, and never wrap/retry it.
 
+## Anti-Patterns
+
+- Asking users to paste passwords, OAuth tokens, cookies, or `.env*` values into chat.
+- Confusing Claude Code login state with Git, cloud CLI, or MCP credential state.
+- Claiming authentication succeeded before observing a fresh safe status check.
+- Wrapping or retrying host-denied status checks instead of reporting `BLOCKED`.
+
 ## Output Artifact
 
 ```text

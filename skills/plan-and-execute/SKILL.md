@@ -5,6 +5,8 @@ description: Use for approved multi-step work to write an implementation-ready p
 
 # Plan and Execute
 
+Owner agent: `orion-orchestrator` (inline execution owner; delegate isolated/parallel steps via `agent-dispatch`).
+
 Consolidates `writing-plans`, `executing-plans`, and GSD-style **spec-anchor** discipline. Requires Gate A (shared understanding) before writing a plan, and Gate B (plan approval) before executing.
 
 ## 1. Writing the Plan

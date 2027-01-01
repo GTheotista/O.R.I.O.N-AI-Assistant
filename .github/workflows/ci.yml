@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       strict:
-        description: "Fail on advisory warnings (26 NOT RUN scenarios)"
+        description: "Fail on advisory warnings (35 NOT RUN scenarios)"
         type: boolean
         default: false
 

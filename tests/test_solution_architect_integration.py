@@ -92,9 +92,19 @@ class TestSolutionArchitectIntegration(unittest.TestCase):
             self.assertIn("**Status:** `NOT RUN`", snippet, f"{sid} must stay honestly marked NOT RUN")
 
     def test_installer_and_antigravity_build_parity(self) -> None:
+        specialists = sorted(p.stem for p in AGENTS_DIR.glob("*.md") if p.stem != "orion-orchestrator")
         for rel in ("setup.ps1", "setup.sh", "CLAUDE.md", "integrations/antigravity/rules/AGENTS.md"):
             txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
-            self.assertIn("solution-architect", txt, f"{rel} missing solution-architect")
+            for role in specialists:
+                self.assertIn(role, txt, f"{rel} missing specialist role '{role}'")
+        for rel in (
+            "skills/orion/scripts/install.ps1",
+            "skills/orion/scripts/install.sh",
+            "integrations/antigravity/plugin.json",
+            "integrations/antigravity/README.md",
+        ):
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("O.R.I.O.N-AI-Assistant", txt, f"{rel} still references moved repo slug")
 
         spec = importlib.util.spec_from_file_location("build_plugin", AG_DIR / "build_plugin.py")
         assert spec and spec.loader
@@ -103,9 +113,19 @@ class TestSolutionArchitectIntegration(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "orion-plugin"
+            # Seed stale entries to verify build_plugin prunes removed skills/agents (AUD-05).
+            stale_skill = dest / "skills" / "removed-stale-skill"
+            stale_skill.mkdir(parents=True)
+            (stale_skill / "SKILL.md").write_text("---\nname: removed-stale-skill\ndescription: stale\n---\n", encoding="utf-8")
+            stale_agent = dest / "agents"
+            stale_agent.mkdir(parents=True)
+            (stale_agent / "removed-stale-agent.md").write_text("---\nname: removed-stale-agent\n---\n", encoding="utf-8")
+
             skills, agents = mod.build_plugin(REPO_ROOT, dest)
             self.assertEqual(skills, 38)
             self.assertEqual(agents, 14)
+            self.assertFalse(stale_skill.exists(), "stale skill directory should be pruned")
+            self.assertFalse((stale_agent / "removed-stale-agent.md").exists(), "stale agent file should be pruned")
             self.assertTrue((dest / "agents" / "solution-architect.md").is_file())
             self.assertTrue((dest / "agents" / "qa-architect.md").is_file())
             self.assertTrue((dest / "agents" / "security-architect.md").is_file())

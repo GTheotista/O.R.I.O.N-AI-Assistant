@@ -5,6 +5,8 @@ description: Use when running security-focused code/diff reviews, confirming whe
 
 # Security Review Playbook (Trail of Bits–Inspired, Lean Edition)
 
+Owner agent: `quality-reviewer` (independent read-only audit; design-time threat modeling belongs to `security-architect`).
+
 Run alongside `code-review-cycle` (typically by `quality-reviewer` read-only, or by builders before shipping). Covers defensive review of code, configs, APIs, SQL, Docker, and LLM/MCP tools. **Does NOT include offensive web fuzzing (`ffuf`) or unauthorized target testing.**
 
 ## 1. Differential Review (Every Meaningful Diff)

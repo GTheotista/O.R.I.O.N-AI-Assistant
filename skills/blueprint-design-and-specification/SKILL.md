@@ -80,6 +80,13 @@ Never fabricate requirements, quotes, pricing, SLA targets, latency benchmarks, 
 - Host denial when writing OSB -> stop immediately and report `BLOCKED` (never wrap/retry).
 - Never inline secrets, API keys, tokens, or `.env*` values in any OSB section.
 
+## Anti-Patterns
+
+- Padding inapplicable OSB sections with boilerplate instead of marking `N/A — <reason>`.
+- Skipping `business-analyst` document extraction when raw PDF/DOCX/PPTX inputs are unread.
+- Leaving `FR`/`NFR` IDs orphaned from architecture components, workstreams, or acceptance criteria.
+- Presenting unconfirmed assumptions or open conflicts as finalized design decisions.
+
 ## Output Artifact
 
 A completed **ORION Solution Blueprint (OSB)** based on `orion/templates/solution-blueprint.md`, preserving canonical Evidence labels, conditional section status, linked ADRs, diagram IR references, specialist handoff workstreams, and zero fabricated claims.
