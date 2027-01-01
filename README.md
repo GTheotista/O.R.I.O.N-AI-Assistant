@@ -24,7 +24,7 @@
 - **Zero-Overlap Ecosystem Upgrades for Data, AI & Infra (`references/ecosystem-comparison.md`):**
   - **New skill `architecture-diagrams`** *(from Archify)*: deterministic typed JSON IR → self-contained, XSS-escaped interactive HTML/SVG (`architecture`, `etl_flow`, `rag_agent_flow`, `erd`, `sequence`, `state`) with dark/light toggle, search, and path highlight — pure Python stdlib, zero CDN/network.
   - **New template `templates/adr.md`** *(from BMAD / Matt Pocock)*: durable Architecture Decision Records for Data/AI/Infra trade-offs across sessions.
-  - **Targeted non-overlapping extensions:** opt-in `action-first` / `terse` Response Modes in `context-and-token-budget` *(I Have ADHD + Caveman, hard safety exclusions)*; dual-axis *Spec vs Standards* review in `code-review-cycle` and *retro → automated check* in `agent-workflow-diagnostics` *(Matt Pocock)*; *Over-Engineering & Tech-Debt Audit* in `karpathy-engineering-principles` *(Ponytail)*; *fresh-context handoff* in `agent-dispatch` *(GSD)*. Optional external **Headroom** & **Claude-Mem** documented in `readme-add-on.md` (non-vendor, default OFF).
+  - **Targeted non-overlapping extensions:** opt-in `action-first` / `terse` Response Modes in `context-and-token-budget` *(I Have ADHD + Caveman, hard safety exclusions)*; dual-axis *Spec vs Standards* review in `code-review-cycle` and *retro → automated check* in `agent-workflow-diagnostics` *(Matt Pocock)*; *Over-Engineering & Tech-Debt Audit* in `karpathy-engineering-principles` *(Ponytail)*; *fresh-context handoff* in `agent-dispatch` *(GSD)*. Optional external **Headroom** & **Claude-Mem** documented in [`docs/add-ons.md`](docs/add-ons.md) (non-vendor, default OFF).
 - **Hardened Deterministic Guardrails (from `v2.2.0` / Part E):**
   - `guard_secrets.py` & `orion_ag_guard.py`: blocks recursive `grep -r` / `rg` over broad directories (`.`, `..`, `/`, `~`, wildcards), normalizes leading `glob` wildcards (`*.env`, `*settings.json`) and bare host-dir reads (`.claude`, `.gemini/config`), and expands credential-file detection (`.npmrc`, `.aws/credentials`, `token.json`, `secret(s).yaml`, `vault.yaml`, `client_secret*.json`, `gcloud-service-key.json`, `*.pem/*.key/*.p12/*.pfx`).
   - `guard_allowlist_tamper.py`: switched to a **write-intent predicate** (closes `perl -pi`, `sed --in-place`, `ruby -pi`, `os.replace`, `shutil.copy`, `ln -sf`, `open(..., 'wb'|'w+')` against `settings.json` / `settings.local.json`).
@@ -186,6 +186,7 @@ See [`skills/orion/references/roadmap.md`](skills/orion/references/roadmap.md) a
 orion-assistant/
 ├── assets/orion-banner.jpg          # Branding banner
 ├── agents/                          # 11 agent definitions (10 specialists + orchestrator)
+├── docs/add-ons.md                  # Optional add-ons, CLI helpers, and Task Continuity guide
 ├── eval-logs/                       # Dated behavioural evidence logs (A..O, CT-01..05, NNL-01..03)
 ├── integrations/antigravity/        # Antigravity plugin builder, rules, and parity guard
 ├── skills/                          # Master 'orion' + 14 process + 12 domain/ops/security skills
@@ -207,7 +208,7 @@ orion-assistant/
 ## Contributing & Security
 
 - Report security issues or unsafe defaults privately — see [`SECURITY.md`](SECURITY.md).
-- For CLI helpers, multi-target installer flags, opt-in Task Continuity hooks, and external add-ons (`memora`, `graphify`), see [`readme-add-on.md`](readme-add-on.md).
+- For CLI helpers, multi-target installer flags, opt-in Task Continuity hooks, and external add-ons (`memora`, `graphify`), see [`docs/add-ons.md`](docs/add-ons.md).
 - Never commit `.env*`, API keys, tokens, personal paths, `.venv/`, `_archive/`, or `graphify-out/`.
 
 ## License
