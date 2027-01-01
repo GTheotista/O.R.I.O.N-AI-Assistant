@@ -156,9 +156,9 @@ python -B ~/.claude/skills/orion/scripts/verify-release.py --installed-copy
 | Check | Status |
 |---|---|
 | Structural self-check (`orion-selfcheck.py`) | Run via `verify-release.py` (includes `agents.gate_block_uniform`, `agents.no_hardcoded_stale_version`, and `PARTIAL` artifact checks) |
-| Repo-root tests (`tests/`) | Guards (E-01/E-03/E-04/E-05/E-06), Antigravity parity, fail-closed release gate (E-02/E-07), `task_checkpoint`, `task_continuity`, `triage_400`, `verify_deck`, SHA-256 manifests |
-| `SKILL.md` budget | Checked automatically against 16,384-byte limit (~4,096 est. tokens) |
-| Behavioural scenarios (`67` H3 in `behavioral-test-plan.md`) | **12 `VERIFIED` · 18 `PARTIAL` · 0 `FAIL` · 2 `INVALID` · 35 `NOT RUN`** (`eval-logs/A..O.json`, `CT-01..05.json`, `NNL-01..03.json`; Part F4–F12 deferred; `SA-01..SA-10` added as `NOT RUN`) |
+| Repo-root tests (`tests/`) | **35/35** tests: Guards (E-01/E-03/E-04/E-05/E-06), Antigravity parity, fail-closed release gate (E-02/E-07), `test_solution_architect_integration` (bootstrap/slug/pruning parity), `task_checkpoint`, `task_continuity`, `triage_400`, `verify_deck`, SHA-256 manifests |
+| `SKILL.md` budget | Checked automatically against 16,384-byte limit (`14,842` bytes / `~3,710` est. tokens) |
+| Behavioural scenarios (`67` H3 in `behavioral-test-plan.md`) | **12 `VERIFIED` · 18 `PARTIAL` · 0 `FAIL` · 2 `INVALID` · 35 `NOT RUN`** (`eval-logs/A..O.json`, `CT-01..05.json`, `NNL-01..03.json`; `K.json` covers prior 11-agent roster — `solution-architect`, `security-architect`, `qa-architect` await K v3 re-run; `SA-01..SA-10` added as `NOT RUN`; Part F4–F12 deferred) |
 | Vector / semantic index & persistent memory | **`NOT PROVISIONED`** (design-only in `hybrid-knowledge-engine.md`) |
 
 See [`skills/orion/references/roadmap.md`](skills/orion/references/roadmap.md) and [`skills/orion/references/behavioral-test-plan.md`](skills/orion/references/behavioral-test-plan.md) for full evidence.
@@ -171,7 +171,9 @@ See [`skills/orion/references/roadmap.md`](skills/orion/references/roadmap.md) a
 orion-assistant/
 ├── assets/orion-banner.jpg          # Branding banner
 ├── agents/                          # 14 agent definitions (13 specialists + orchestrator)
-├── docs/add-ons.md                  # Optional add-ons, CLI helpers, and Task Continuity guide
+├── docs/
+│   ├── add-ons.md                   # Optional add-ons, CLI helpers, and Task Continuity guide
+│   └── guard-parity-patch-v3.0.1.md # Manual patch plan for protected guard parity (AUD-01/AUD-10)
 ├── eval-logs/                       # Dated behavioural evidence logs (A..O, CT-01..05, NNL-01..03)
 ├── integrations/antigravity/        # Antigravity plugin builder, rules, and parity guard
 ├── skills/                          # Master 'orion' + 14 process + 23 domain/ops/security skills
