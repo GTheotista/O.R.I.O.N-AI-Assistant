@@ -1,6 +1,6 @@
 # ORION — Operational Reasoning & Intelligence Optimization Network
 
-**Engineering Intelligence Edition** — product release `v2.2.0` ("Hardened & Verified"). Primary command: `/orion`.
+**Engineering Intelligence Edition** — product release `v2.3.0` ("Ecosystem & Architecture"). Primary command: `/orion`.
 
 ORION is a prompt-based technical orchestration system for Claude Code: a master skill, a set of routed procedure skills, and a roster of specialist subagents. It has no executable core, no daemon, and no persistent store of its own. Everything it does is composed at runtime from the files in this installation.
 
@@ -12,7 +12,7 @@ ORION is a prompt-based technical orchestration system for Claude Code: a master
 
 ```
 ~/.claude/skills/orion/          master skill, references, templates, scripts
-~/.claude/skills/<skill>/SKILL.md   26 skills routed by the master (14 process + 12 domain/security/ops)
+~/.claude/skills/<skill>/SKILL.md   27 non-ORION skills routed by the master (28 total incl. orion: 14 process + 13 domain/security/ops)
 ~/.claude/agents/<role>.md       11 agents (10 specialists + orion-orchestrator)
 ```
 
@@ -42,11 +42,11 @@ The self-check is **structural**. It validates a defined set of structural invar
 
 | Item | Count | Verified by |
 |---|---|---|
-| Global skill directories (including ORION) | 27 | `orion-selfcheck.py` → `inventory.skills` — every directory under `~/.claude/skills/` that contains a `SKILL.md`; the ORION master is included in this figure |
-| Non-ORION procedure skills | 26 | `orion-selfcheck.py` → `claims.routing_matrix_covers_all_skills` — the 27 above minus the ORION master (14 process + 12 domain/security/ops) |
+| Global skill directories (including ORION) | 28 | `orion-selfcheck.py` → `inventory.skills` — every directory under `~/.claude/skills/` that contains a `SKILL.md`; the ORION master is included in this figure |
+| Non-ORION procedure skills | 27 | `orion-selfcheck.py` → `claims.routing_matrix_covers_all_skills` — the 28 above minus the ORION master (14 process + 13 domain/security/ops) |
 | Global agent definitions | 11 | `orion-selfcheck.py` → `inventory.agents` — files under `~/.claude/agents/` |
-| Reference files | 31 | `orion-selfcheck.py` → `inventory.references` |
-| Delivery templates | 8 | `orion-selfcheck.py` → `inventory.templates` |
+| Reference files | 32 | `orion-selfcheck.py` → `inventory.references` |
+| Delivery templates | 9 | `orion-selfcheck.py` → `inventory.templates` |
 | Command Center template files | 4 | `orion-selfcheck.py` → `inventory.command_center` — three category templates plus the `Other` intake guide |
 
 The master skill lists every reference and template by path in its **Reference and template index** section, so nothing has to be discovered by guessing.
@@ -102,7 +102,7 @@ Every agent declares a **Contract** block: inputs, outputs, acceptance criteria,
 
 **Routing.** Each role's frontmatter `description` states what the role is used for and the artifact it produces; all ten also state which role to use instead where a scope overlaps. A router that cannot tell `data-scientist` from `ml-engineer` from `research-analyst` is guessing; the descriptions are what make that choice decidable. Every role also carries a **task-packet gate**: when any of the ten canonical fields is missing, the role replies `BLOCKED` naming the missing fields instead of improvising.
 
-**Model policy (model-agnostic).** None of the 11 agents or 27 skills pin a specific `model:` in frontmatter — every role inherits whichever model is active in your runtime/session (Claude Code, Antigravity, Cursor, Codex, etc.). For high-stakes orchestration or independent review (`orion-orchestrator`, `quality-reviewer`), select a strong reasoning model in your client; the earlier `model: opus` pins from Phase 3 were removed in v2.0 for portability across providers and quota control.
+**Model policy (model-agnostic).** None of the 11 agents or 28 skills pin a specific `model:` in frontmatter — every role inherits whichever model is active in your runtime/session (Claude Code, Antigravity, Cursor, Codex, etc.). For high-stakes orchestration or independent review (`orion-orchestrator`, `quality-reviewer`), select a strong reasoning model in your client; the earlier `model: opus` pins from Phase 3 were removed in v2.0 for portability across providers and quota control.
 
 **Enforcement status:** the `tools:` declarations are structurally validated by `scripts/orion-selfcheck.py`, and **runtime dispatch on all 11 current roles was verified in Scenario K (`eval-logs/K.json`, 2026-12-31)**. Tool-name allowlists are enforced by the runtime; action-level restrictions (such as "read-only Bash" for `quality-reviewer` and `git-release-manager`) remain contractual because the platform has no read-only-Bash primitive.
 

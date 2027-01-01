@@ -2,6 +2,21 @@
 
 All notable changes to **ORION** are documented in this file.
 
+## [2.3.0] — 2027-01-01 — *"Ecosystem & Architecture"*
+
+### Added
+- **New skill `architecture-diagrams` (from Archify):** deterministic pure-stdlib compiler (`skills/architecture-diagrams/scripts/render_diagram.py`) converting typed JSON IR (`architecture`, `etl_flow`, `rag_agent_flow`, `erd`, `sequence`, `state`) into self-contained, XSS-escaped interactive HTML/SVG (dark/light toggle, live search, upstream/downstream path highlighting; zero CDN/network). Added `tests/test_render_diagram.py`.
+- **New template `skills/orion/templates/adr.md` (from BMAD / Matt Pocock):** durable Architecture Decision Record template for Data/AI/Infra choices.
+- **New reference `skills/orion/references/ecosystem-comparison.md`:** consolidated zero-overlap comparison matrix for the 10 external reference systems (ECC, Caveman, Claude-Mem, I Have ADHD, Headroom, Archify, Matt Pocock Skills, Ponytail, GSD, BMAD).
+
+### Changed (Zero-Overlap Extensions)
+- **`context-and-token-budget`:** added opt-in *Response Modes* (`standard` · `action-first` from I Have ADHD · `terse` `lite/full/ultra` from Caveman) with strict safety exclusions (never compress code, SQL, paths, logs, UUC, gates, Change Requests, or citations).
+- **`code-review-cycle`:** separated review into dual axes (*Axis A — Spec Compliance* vs *Axis B — Standards & Safety*, Matt Pocock).
+- **`agent-workflow-diagnostics`:** added *Session Retro → Automated Check* step (promote recurring failures into tests/checks, Matt Pocock).
+- **`karpathy-engineering-principles`:** added *Over-Engineering & Tech-Debt Audit* checklist (YAGNI, stdlib-first, Ponytail).
+- **`agent-dispatch`:** added *Fresh-context handoff* rule to prevent context rot across multi-phase Data/ML/Infra pipelines (GSD).
+- **Wiring & docs:** kept 11-agent roster lean (no overlapping architect/mlops agent), updated `SKILL.md`, `skill-routing-matrix.md`, `orion-selfcheck.py` (28 skills, 32 references, 9 templates), `agents/{platform-engineer,data-engineer,ai-engineer}.md`, `README.md`, `readme-add-on.md` (documented optional non-vendor **Headroom** & **Claude-Mem**), `CLAUDE.md`, `AGENTS.md`, `setup.*`, and `integrations/antigravity/*`.
+
 ## [2.2.0] — 2027-01-01 — *"Hardened & Verified"*
 
 ### Security & Hardening (Audit Parts B & E)

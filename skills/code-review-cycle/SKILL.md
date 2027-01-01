@@ -15,12 +15,14 @@ Before delegating to `quality-reviewer` (read-only) or presenting a diff for rev
 - Tests executed with observed output — and tests **not** executed and why.
 - Known limitations, assumptions, and residual risks.
 
-Review dimensions (ranked on ORION's canonical `P0`–`P3` scale):
-1. Correctness & edge cases (including data/ML leakage if relevant).
-2. Security, secrets, permissions, and untrusted-input handling (`security-review`).
-3. Simplicity & surgical scope (`karpathy-engineering-principles`).
-4. Test coverage, reproducibility, and documentation accuracy.
-5. Performance, latency, cost, and rollback safety.
+Review dimensions (ranked on ORION's canonical `P0`–`P3` scale) evaluated across **two separate axes** (Matt Pocock dual-axis pattern — never conflate style with correctness):
+- **Axis A — Spec Compliance:** does the diff satisfy the approved requirement, acceptance criteria, and Data/AI/Infra contracts (no missing items, no unapproved scope drift)?
+- **Axis B — Standards & Safety:**
+  1. Correctness & edge cases (including data/ML leakage if relevant).
+  2. Security, secrets, permissions, and untrusted-input handling (`security-review`).
+  3. Simplicity & surgical scope (`karpathy-engineering-principles`).
+  4. Test coverage, reproducibility, and documentation accuracy.
+  5. Performance, latency, cost, and rollback safety.
 
 Every finding must cite `path:line` and concrete evidence. No unsupported "LGTM".
 

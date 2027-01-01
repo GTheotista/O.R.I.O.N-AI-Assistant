@@ -1,6 +1,6 @@
-# Skill Routing Matrix (ORION v2.1 — "Process Lean, Domain Deep")
+# Skill Routing Matrix (ORION v2.3 — "Ecosystem & Architecture")
 
-Use this matrix to select the **smallest sufficient workflow**: 14 lean process skills + 12 deep domain/security/operations playbooks (26 non-ORION skills total). A skill's presence does not mean it must be loaded on every request.
+Use this matrix to select the **smallest sufficient workflow**: 14 lean process skills + 13 deep domain/security/operations playbooks (27 non-ORION skills total). A skill's presence does not mean it must be loaded on every request.
 
 All paths in this file are relative to the ORION skill root (`~/.claude/skills/orion/` for a global install).
 
@@ -25,6 +25,7 @@ All paths in this file are relative to the ORION skill root (`~/.claude/skills/o
 | Claude/Anthropic API errors from Claude Code (HTTP 400 A–F, UNKNOWN, non-400 routing) | `claude-api-error-triage` | `ai-engineer` (+ `software-engineer` for classifier) |
 | Containerize, build, push, deploy, shift traffic, or roll back on Google Cloud Run | `cloud-deploy-and-release` | `platform-engineer` |
 | Turn analysis, exec memo, or dataset into decision-ready `.pptx` deck + ledger | `presentation-drafting` | `business-analyst` |
+| Interactive system, ETL/ELT, RAG/agent, ERD, sequence, or state diagram (JSON IR → HTML/SVG) | `architecture-diagrams` | `platform-engineer` / `data-engineer` / `ai-engineer` |
 | AI agents, tool schemas, LangGraph, **Google ADK**, deterministic guardrails, MCP servers | `ai-agent-and-mcp` *(+ `ai-agent-and-mcp/references/google-adk.md`)* | `ai-engineer` + `security-review` |
 | EDA, data audit, leakage check, hypothesis/A-B test, causal DAG/estimand | `ds-eda-and-statistics` | `data-scientist` |
 | Train, validate, tune, package, serve, monitor drift, rollback ML/DL | `ml-experiment-lifecycle` | `ml-engineer` |
@@ -44,4 +45,4 @@ All paths in this file are relative to the ORION skill root (`~/.claude/skills/o
 5. When context is constrained, delegate bounded exploration and request findings with paths, line ranges, evidence and a concise summary.
 6. Always preserve mandatory approval, permission, source-of-truth and verification rules from the master skill.
 7. If the objective is not yet established, `adaptive-grill` precedes every other skill. Do not route to implementation skills before the objective is confirmed.
-8. When the Command Center menu is displayed, load nothing but the selected category's template file. Opening the other three command-center template files, or specialist skills and agents, before the user has chosen is a token-efficiency failure. The four command-center template files are `references/command-center/01`–`04` — three category templates plus the `Other` intake guide; the `templates/` directory holds eight separate delivery artifacts and is unrelated to the menu.
+8. When the Command Center menu is displayed, load nothing but the selected category's template file. Opening the other three command-center template files, or specialist skills and agents, before the user has chosen is a token-efficiency failure. The four command-center template files are `references/command-center/01`–`04` — three category templates plus the `Other` intake guide; the `templates/` directory holds nine separate delivery artifacts and is unrelated to the menu.

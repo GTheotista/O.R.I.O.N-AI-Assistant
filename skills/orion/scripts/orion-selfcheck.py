@@ -29,18 +29,19 @@ ORION_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = Path(os.environ.get("ORION_SKILLS_DIR", ORION_ROOT.parent)).resolve()
 AGENTS_DIR = Path(os.environ.get("ORION_AGENTS_DIR", SKILLS_DIR.parent / "agents")).resolve()
 
-EXPECTED_SKILLS = 27
+EXPECTED_SKILLS = 28
 EXPECTED_AGENTS = 11
-EXPECTED_REFERENCES = 31
-EXPECTED_TEMPLATES = 8
+EXPECTED_REFERENCES = 32
+EXPECTED_TEMPLATES = 9
 EXPECTED_COMMAND_CENTER = 4
-EXPECTED_NON_ORION_SKILLS = 26
+EXPECTED_NON_ORION_SKILLS = 27
 
 OWNED_SKILL_NAMES = (
     "agent-dispatch",
     "agent-workflow-diagnostics",
     "ai-agent-and-mcp",
     "ai-rag-and-eval",
+    "architecture-diagrams",
     "ba-kpi-and-sql-analytics",
     "ba-storytelling-and-specs",
     "claude-api-error-triage",
@@ -1370,7 +1371,7 @@ def check_graphify_lifecycle() -> None:
 
 
 def check_v21_scripts() -> None:
-    """Verify v2.1 skill helper scripts exist and uphold offline read-only contracts."""
+    """Verify ORION skill helper scripts exist and uphold offline read-only contracts."""
     triage = SKILLS_DIR / "claude-api-error-triage" / "scripts" / "triage_400.py"
     if not triage.is_file():
         record("triage_400.script_contract", False, "skills/claude-api-error-triage/scripts/triage_400.py missing")

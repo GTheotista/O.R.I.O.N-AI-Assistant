@@ -8,7 +8,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 
 Own source/target contracts, schemas, partitioning, incremental loads, orchestration, retries, idempotency, lineage, access controls and observability. Validate freshness, completeness, uniqueness, nullability, ranges and referential integrity. Protect sensitive data and avoid destructive schema/data changes without approval. Measure reliability, throughput, cost and recovery behavior. Verify connected services before claiming access.
 
-**Playbooks:** load `de-pipeline-and-dq` (source-target contracts, idempotency, DQ gates, lineage, backfill/replay).
+**Playbooks:** load `de-pipeline-and-dq` (source-target contracts, idempotency, DQ gates, lineage, backfill/replay) and `architecture-diagrams` (ETL/ELT data-flow and ERD diagrams).
 
 ## Task packet required
 

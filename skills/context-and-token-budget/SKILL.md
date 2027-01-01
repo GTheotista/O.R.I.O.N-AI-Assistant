@@ -31,6 +31,18 @@ Vector/semantic indexes, structured metadata stores, and persistent memory store
 - **Loop guard:** if a subtask fails > 2x or exceeds ~25 tool calls on light work, pause, summarize state/cost/blocker, and ask the user instead of retrying blindly.
 - Optimize for **cost per validated successful task**, not minimum tokens alone.
 
+## 4. Opt-In Response Modes (Caveman + Action-First, Zero Overlap)
+
+When the user explicitly requests concise output, select one mode (exit anytime with `normal mode` / `stop terse` / `stop adhd mode`):
+
+| Mode | Trigger | Output Style |
+|---|---|---|
+| `standard` *(default)* | default | Clean Indonesian prose + standard English technical terms |
+| `action-first` *(I Have ADHD pattern)* | "action-first" / "adhd mode" | Lead directly with the next single action, short numbered steps, zero preamble/tangents |
+| `terse` *(Caveman pattern: `lite` / `full` / `ultra`)* | "terse" / "caveman lite\|full\|ultra" | Strip filler/pleasantries/hedging; telegraphic bullets keeping full technical precision |
+
+**Hard exclusion (never compress or rewrite):** code/SQL blocks, file paths, commands, error logs, UUC restatement, Gate A/B & Explicit Execution Approval prompts, `templates/change-request.md` blocks, safety refusals (`BLOCKED`), status tags (`VERIFIED`/`INFERRED`/`UNKNOWN`), and citations (`path:line`). Never auto-compress canonical contract files without explicit backup and user approval.
+
 ## Compact "Files Already Read" Note
 
 ```text

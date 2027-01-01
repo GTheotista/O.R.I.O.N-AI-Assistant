@@ -1,5 +1,7 @@
 # ORION v2.1.0 — Final Audit Report
 
+> **Historical snapshot:** this report reflects the `v2.1.0` audit on `2026-12-30` (`fb9a45b`). Subsequent hardening (`v2.2.0`) and zero-overlap ecosystem upgrades (`v2.3.0`) are tracked in [`CHANGELOG.md`](CHANGELOG.md) and [`skills/orion/references/roadmap.md`](skills/orion/references/roadmap.md).
+
 **Tanggal audit:** `2026-12-30` *(re-audit pasca implementasi MIT `LICENSE` + Task Continuity opt-in)*
 **Repositori:** `orion-assistant` (branch `main`, baseline `fb9a45b`)
 **Release:** `v2.1.0` (*"Hardened & Multi-Target"*) · Panduan penggunaan CLI/add-on: [`readme-add-on.md`](readme-add-on.md)

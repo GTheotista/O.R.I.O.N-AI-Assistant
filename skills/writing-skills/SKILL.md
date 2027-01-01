@@ -5,6 +5,8 @@ description: Use when creating, revising, testing, or packaging an agent skill; 
 
 # Skill Authoring and Evaluation
 
+Owner agent: `software-engineer` (review structural checks with `quality-reviewer`).
+
 A skill is reusable operational knowledge with a clear trigger and a checkable outcome. Avoid turning a one-off solution diary into a permanent procedure.
 
 ## Design

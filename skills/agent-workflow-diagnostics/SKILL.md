@@ -17,6 +17,7 @@ Diagnose using observable evidence (transcripts, diffs, tool logs, exit codes) �
 4. Classify the failure mode using the matrix below.
 5. Propose the **smallest surgical fix** (rule, hook, trigger text, routing row, fixture, or task packet).
 6. Re-test against the failure case **and** at least one non-applicable case.
+7. **Session Retro → Automated Check** (Matt Pocock `retro` pattern): when a failure occurs ≥2×, promote the lesson from a prose reminder into a **deterministic check** (unit test, `orion-selfcheck.py` assertion, hook vector, or linter rule) so it cannot regress silently.
 
 ## 2. Known ORION Failure Patterns
 

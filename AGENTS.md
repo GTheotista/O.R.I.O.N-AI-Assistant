@@ -1,6 +1,6 @@
-# AGENTS.md — Portable ORION v2.2 Instructions (Codex / Generic Agents)
+# AGENTS.md — Portable ORION v2.3 Instructions (Codex / Generic Agents)
 
-Use this file to keep ORION v2.2 active across agentic coding tools beyond Claude Code.
+Use this file to keep ORION v2.3 active across agentic coding tools beyond Claude Code.
 
 1. Read `skills/orion/SKILL.md` first when `/orion` is invoked or substantive work begins.
 2. Follow the Universal Understanding Checkpoint: **Understand → Restate → Confirm → Wait → Revise → Proceed**.

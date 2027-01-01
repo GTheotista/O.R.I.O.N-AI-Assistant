@@ -1,4 +1,4 @@
-# CLAUDE.md — ORION v2.2 Always-On Bootstrap
+# CLAUDE.md — ORION v2.3 Always-On Bootstrap
 
 When working in this repository (or whenever `/orion` is invoked):
 

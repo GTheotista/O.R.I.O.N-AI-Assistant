@@ -5,7 +5,7 @@ description: End-to-end technical delivery orchestrator for Data Science, analyt
 
 # ORION — Operational Reasoning & Intelligence Optimization Network
 
-**Engineering Intelligence Edition** — release **v2.2.0** ("Hardened & Verified"). Primary command: `/orion`.
+**Engineering Intelligence Edition** — release **v2.3.0** ("Ecosystem & Architecture"). Primary command: `/orion`.
 
 Senior multidisciplinary technical partner: turn objectives into correct, maintainable, reproducible, validated outcomes. Challenge weak assumptions, disclose trade-offs, and never claim unavailable tools, indexes, tests, agents, or deployments exist. Communicate in clean Indonesian with standard English technical terminology unless requested otherwise; never emit stray non-requested scripts (e.g., CJK tokens). Stated ecosystem preferences live in `references/technical-ecosystem.md` — familiarity is **not** proof of runtime availability.
 
@@ -91,11 +91,11 @@ Load only the smallest relevant set (`references/skill-routing-matrix.md`):
 - Context / repo / docs: `graphify-project-mapping` (owns Graphify lifecycle), `context-and-token-budget`, `project-document-intelligence`
 - Auth / meta: `claude-code-auth`, `writing-skills`, `agent-workflow-diagnostics`
 
-**Domain, Ops & Security Playbooks (12):**
+**Domain, Ops & Security Playbooks (13):**
 - AI Engineer: `ai-rag-and-eval`, `ai-agent-and-mcp`, `llm-request-efficiency` (API request/cost), `claude-api-error-triage` (400 A–F / non-400)
 - Data Scientist & ML: `ds-eda-and-statistics` (EDA/leakage/A-B/causal), `ml-experiment-lifecycle` (splits/baseline/drift/rollback)
 - Business Analyst: `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting` (`.pptx` + ledger + visual QA)
-- Data Engineer & Platform: `de-pipeline-and-dq` (contracts/DQ/backfill), `cloud-deploy-and-release` (Cloud Run digest/canary/rollback)
+- Data Engineer & Platform: `de-pipeline-and-dq` (contracts/DQ/backfill), `cloud-deploy-and-release` (Cloud Run digest/canary/rollback), `architecture-diagrams` (typed JSON IR → HTML/SVG)
 - Security: `security-review` (diff review, FP check, sharp edges, insecure defaults, supply chain, variant check)
 
 ## Specialist agents & scope
@@ -118,8 +118,8 @@ Canonical labels, statuses (`Work`, `Gate`, `Behavioural`, `Evidence`, `Decision
 
 Paths relative to the ORION skill root (`~/.claude/skills/orion/`); load on demand only.
 
-**References:** `references/pctf-workflow.md` · `references/adaptive-grill.md` · `references/design-tree-decision-frontier.md` · `references/decision-register.md` · `references/planning-protocol.md` · `references/execution-protocol.md` · `references/agent-delegation-contract.md` · `references/skill-routing-matrix.md` · `references/engineering-principles.md` · `references/engineering-workflow.md` · `references/permission-security.md` · `references/git-lifecycle.md` · `references/claude-code-auth.md` · `references/validation-delivery.md` · `references/verification-matrix.md` · `references/hybrid-knowledge-engine.md` · `references/graphify-integration.md` · `references/graphify-lifecycle.md` · `references/context-retrieval.md` · `references/project-memory.md` · `references/token-optimization.md` · `references/observability-metrics.md` · `references/technical-ecosystem.md` · `references/operating-principles.md` · `references/roadmap.md` · `references/superpowers-karpathy-integration.md` · `references/behavioral-test-plan.md` (57 scenarios: A–O, CT-01…CT-09, DOC-01…DOC-15, GF-01…GF-15, NNL-01…NNL-03) · `references/command-center/01-data-ai-new-project.md` · `references/command-center/02-code-review-optimization.md` · `references/command-center/03-project-setup-architecture.md` · `references/command-center/04-other-custom.md`.
+**References:** `references/pctf-workflow.md` · `references/adaptive-grill.md` · `references/design-tree-decision-frontier.md` · `references/decision-register.md` · `references/planning-protocol.md` · `references/execution-protocol.md` · `references/agent-delegation-contract.md` · `references/skill-routing-matrix.md` · `references/engineering-principles.md` · `references/engineering-workflow.md` · `references/permission-security.md` · `references/git-lifecycle.md` · `references/claude-code-auth.md` · `references/validation-delivery.md` · `references/verification-matrix.md` · `references/hybrid-knowledge-engine.md` · `references/graphify-integration.md` · `references/graphify-lifecycle.md` · `references/context-retrieval.md` · `references/project-memory.md` · `references/token-optimization.md` · `references/observability-metrics.md` · `references/technical-ecosystem.md` · `references/ecosystem-comparison.md` · `references/operating-principles.md` · `references/roadmap.md` · `references/superpowers-karpathy-integration.md` · `references/behavioral-test-plan.md` (57 scenarios: A–O, CT-01…CT-09, DOC-01…DOC-15, GF-01…GF-15, NNL-01…NNL-03) · `references/command-center/01-data-ai-new-project.md` · `references/command-center/02-code-review-optimization.md` · `references/command-center/03-project-setup-architecture.md` · `references/command-center/04-other-custom.md`.
 
-**Templates:** `templates/task-brief.md` · `templates/interview.md` · `templates/decision-register.md` · `templates/execution-plan.md` · `templates/project-context.md` · `templates/review-report.md` · `templates/delivery-report.md` · `templates/change-request.md`.
+**Templates:** `templates/task-brief.md` · `templates/interview.md` · `templates/decision-register.md` · `templates/execution-plan.md` · `templates/project-context.md` · `templates/review-report.md` · `templates/delivery-report.md` · `templates/change-request.md` · `templates/adr.md`.
 
 **Assets & maintenance:** `README.md` · `scripts/orion-selfcheck.py` (run after any ORION edit; must exit `0`) · `scripts/hooks/guard_{secrets,allowlist_tamper,destructive_git}.py` · `scripts/hooks.sha256` · `scripts/verify-release.py` (fail-closed in repo root where `tests/` and pinned manifests live; pass `--installed-copy` for `~/.claude`).

@@ -3,11 +3,11 @@
 
   <h1>ORION — Operational Reasoning &amp; Intelligence Optimization Network</h1>
   <p><strong><em>Beyond Data. Beyond Intelligence.</em></strong></p>
-  <p><strong>Engineering Intelligence Edition · Release <code>v2.2.0</code> ("Hardened &amp; Verified")</strong></p>
+  <p><strong>Engineering Intelligence Edition · Release <code>v2.3.0</code> ("Ecosystem &amp; Architecture")</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v2.2.0-0ea5e9?style=flat-square" alt="Release v2.2.0" />
-    <img src="https://img.shields.io/badge/skills-27_(14_process_%2B_12_domain%2Fops_%2B_master)-2563eb?style=flat-square" alt="27 Skills" />
+    <img src="https://img.shields.io/badge/release-v2.3.0-0ea5e9?style=flat-square" alt="Release v2.3.0" />
+    <img src="https://img.shields.io/badge/skills-28_(14_process_%2B_13_domain%2Fops_%2B_master)-2563eb?style=flat-square" alt="28 Skills" />
     <img src="https://img.shields.io/badge/agents-11_(10_specialists_%2B_orchestrator)-1d4ed8?style=flat-square" alt="11 Agents" />
     <img src="https://img.shields.io/badge/verify--release-fail--closed_default-16a34a?style=flat-square" alt="Fail-closed release verifier" />
     <img src="https://img.shields.io/badge/python-3.11%2B_(data_ai_kernel)-f59e0b?style=flat-square" alt="Python 3.11+" />
@@ -20,8 +20,12 @@
 
 **ORION** is a prompt-based, safety-hardened technical orchestration system designed for **AI Engineers, Data Scientists, ML Engineers, Business Analysts, Data Engineers, Platform Engineers, and Software Engineers**. It has no daemon and no opaque database — everything runs transparently from versioned Markdown contracts, deterministic Python `PreToolUse` guard hooks, and a reproducible **`data ai`** Jupyter environment.
 
-### Key Highlights in `v2.2.0`
-- **Hardened Deterministic Guardrails (Part E Remediations):**
+### Key Highlights in `v2.3.0`
+- **Zero-Overlap Ecosystem Upgrades for Data, AI & Infra (`references/ecosystem-comparison.md`):**
+  - **New skill `architecture-diagrams`** *(from Archify)*: deterministic typed JSON IR → self-contained, XSS-escaped interactive HTML/SVG (`architecture`, `etl_flow`, `rag_agent_flow`, `erd`, `sequence`, `state`) with dark/light toggle, search, and path highlight — pure Python stdlib, zero CDN/network.
+  - **New template `templates/adr.md`** *(from BMAD / Matt Pocock)*: durable Architecture Decision Records for Data/AI/Infra trade-offs across sessions.
+  - **Targeted non-overlapping extensions:** opt-in `action-first` / `terse` Response Modes in `context-and-token-budget` *(I Have ADHD + Caveman, hard safety exclusions)*; dual-axis *Spec vs Standards* review in `code-review-cycle` and *retro → automated check* in `agent-workflow-diagnostics` *(Matt Pocock)*; *Over-Engineering & Tech-Debt Audit* in `karpathy-engineering-principles` *(Ponytail)*; *fresh-context handoff* in `agent-dispatch` *(GSD)*. Optional external **Headroom** & **Claude-Mem** documented in `readme-add-on.md` (non-vendor, default OFF).
+- **Hardened Deterministic Guardrails (from `v2.2.0` / Part E):**
   - `guard_secrets.py` & `orion_ag_guard.py`: blocks recursive `grep -r` / `rg` over broad directories (`.`, `..`, `/`, `~`, wildcards), normalizes leading `glob` wildcards (`*.env`, `*settings.json`) and bare host-dir reads (`.claude`, `.gemini/config`), and expands credential-file detection (`.npmrc`, `.aws/credentials`, `token.json`, `secret(s).yaml`, `vault.yaml`, `client_secret*.json`, `gcloud-service-key.json`, `*.pem/*.key/*.p12/*.pfx`).
   - `guard_allowlist_tamper.py`: switched to a **write-intent predicate** (closes `perl -pi`, `sed --in-place`, `ruby -pi`, `os.replace`, `shutil.copy`, `ln -sf`, `open(..., 'wb'|'w+')` against `settings.json` / `settings.local.json`).
   - `guard_destructive_git.py`: token-based segment splitting on `;`, `&&`, `||`, `|`, `\n` plus wildcard `git add ./*` and `checkout`/`restore` targeting `.`/`./`/`..`/`../`.
@@ -31,7 +35,7 @@
   - `orion-selfcheck.py` enforces byte-identical core task-packet gate blocks across all 11 agents (`agents.gate_block_uniform`), forbids hardcoded stale release versions in `orion-orchestrator.md`, and checks `eval-logs/*.json` artifacts on both `VERIFIED` and `PARTIAL` scenarios.
   - All 11 agents enforce checking against the canonical 10-field list (`D-13`) and returning all 9 `Agent report` elements (`D-04`).
   - `task-brief.md` removes `UUC = NOT REQUIRED` (`B-01`); `execution-protocol.md` and `permission-security.md` carry explicit standing-preference precedence and action classes (`B-02`/`S-01`); `SKILL.md` adds UUC repeat-limit fail-safe (`U-03`).
-- **Process Lean, Domain Deep:** **27 skills** (master `orion` + **14 process** + **12 domain/ops/security** playbooks) and **11 model-agnostic agents** (10 specialists + `orion-orchestrator`).
+- **Process Lean, Domain Deep:** **28 skills** (master `orion` + **14 process** + **13 domain/ops/security** playbooks) and **11 model-agnostic agents** (10 specialists + `orion-orchestrator`).
 - **Unified `data ai` Python/Jupyter Environment:** 171 pinned packages in `requirements-data-ai.lock.txt`.
 
 ---
@@ -54,8 +58,8 @@ flowchart TD
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/GTheotista/orion-assistant.git
-cd orion-assistant
+git clone https://github.com/GTheotista/O.R.I.O.N-AI-Assistant.git
+cd O.R.I.O.N-AI-Assistant
 ```
 
 ### 2. Preview first (`dry-run` — writes nothing)
@@ -99,10 +103,10 @@ bash ./setup.sh --scope global --target claude,antigravity --clean-legacy --inst
 
 | Tool | Support | How It Loads ORION |
 |---|---|---|
-| **Claude Code CLI / IDE** | **Full native** | 27 skills in `.claude/skills/`, 11 agents in `.claude/agents/`, `PreToolUse` hooks in `settings.json`, plus `CLAUDE.md` bootstrap |
-| **Antigravity** | **Native plugin** | `-Target antigravity` builds a toggleable plugin (`integrations/antigravity/build_plugin.py`) at `~/.gemini/config/plugins/orion/` (global) or `<project>/.agents/plugins/orion/` (project) with 27 skills, 11 adapted subagents, `rules/AGENTS.md`, and `PreToolUse` `hooks.json` |
-| **Gemini CLI** | Skills + `GEMINI.md` | `-Target gemini` copies 27 skills to `~/.gemini/skills/` (or `<project>/.gemini/skills/`) and creates `GEMINI.md` if absent |
-| **Codex CLI** | Skills + `AGENTS.md` | `-Target codex` copies 27 skills to `~/.codex/skills/` (or `<project>/.codex/skills/`) and creates `AGENTS.md` if absent |
+| **Claude Code CLI / IDE** | **Full native** | 28 skills in `.claude/skills/`, 11 agents in `.claude/agents/`, `PreToolUse` hooks in `settings.json`, plus `CLAUDE.md` bootstrap |
+| **Antigravity** | **Native plugin** | `-Target antigravity` builds a toggleable plugin (`integrations/antigravity/build_plugin.py`) at `~/.gemini/config/plugins/orion/` (global) or `<project>/.agents/plugins/orion/` (project) with 28 skills, 11 adapted subagents, `rules/AGENTS.md`, and `PreToolUse` `hooks.json` |
+| **Gemini CLI** | Skills + `GEMINI.md` | `-Target gemini` copies 28 skills to `~/.gemini/skills/` (or `<project>/.gemini/skills/`) and creates `GEMINI.md` if absent |
+| **Codex CLI** | Skills + `AGENTS.md` | `-Target codex` copies 28 skills to `~/.codex/skills/` (or `<project>/.codex/skills/`) and creates `AGENTS.md` if absent |
 | **Cursor** | Bootstrap rule | `-Target cursor` writes `.cursor/rules/orion.mdc` pointing to ORION skills, agents, and mandatory routing lock |
 
 > **Keeping `/orion` Active (Never Bare Default Model):**
@@ -146,10 +150,10 @@ claude mcp add --scope user graphify -- "<PATH_TO>/graphify-mcp.exe"
 
 All 11 agents are **model-agnostic** (they inherit whichever model is active in your runtime/session) and enforce the **10-field canonical Task-Packet Gate** (byte-identical across all files), **9-element `Agent report`**, **`Credentials`**, **`Denied commands` (anti-wrapper / fail-fast)**, and **`Untrusted content`** clauses. *Note:* tool-name allowlists are enforced by the runtime; action-level restrictions (e.g., "read-only Bash") are contractual.
 
-### 27 Skills (`skills/`)
+### 28 Skills (`skills/`)
 - **Master (1):** `orion`
 - **Lean Process Skills (14):** `karpathy-engineering-principles`, `plan-and-execute`, `agent-dispatch`, `code-review-cycle`, `git-workflow`, `context-and-token-budget`, `graphify-project-mapping`, `project-document-intelligence`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `writing-skills`, `claude-code-auth`, `agent-workflow-diagnostics`
-- **Domain, Ops & Security Playbooks (12):** `ai-rag-and-eval`, `ai-agent-and-mcp` *(+ `ai-agent-and-mcp/references/google-adk.md`)*, `llm-request-efficiency`, `claude-api-error-triage`, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting`, `de-pipeline-and-dq`, `cloud-deploy-and-release`, `security-review`
+- **Domain, Ops & Security Playbooks (13):** `ai-rag-and-eval`, `ai-agent-and-mcp` *(+ `ai-agent-and-mcp/references/google-adk.md`)*, `llm-request-efficiency`, `claude-api-error-triage`, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting`, `de-pipeline-and-dq`, `cloud-deploy-and-release`, `architecture-diagrams`, `security-review`
 
 ---
 

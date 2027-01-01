@@ -56,6 +56,17 @@ For multi-step work, state a brief verification plan:
 2. [Step] -> verify: [observable check]
 ```
 
+## 5. Over-Engineering & Tech-Debt Audit (YAGNI / Stdlib-First Lens)
+
+Use during code reviews or cleanup passes (Ponytail-inspired, zero extra skill bloat) to flag unnecessary complexity without breaking scope:
+
+| Check | Red Flag | Simpler Replacement |
+|---|---|---|
+| Dependency check | Third-party package for trivial task | Python stdlib (`json`, `pathlib`, `re`, `html`, `unittest`) |
+| Single-use abstraction | Wrapper/factory/interface with 1 caller | Inline function or plain dataclass/dict |
+| Speculative config | Unused flags, env vars, or plugin hooks | Hardcode sensible default until requested |
+| Debt ranking | Mixed cosmetic + risky debt | Rank `P0`–`P3` and fix only approved items |
+
 ## Anti-Patterns & Failure Handling
 
 - **Anti-patterns:** Speculative abstractions for single-use code; refactoring unrelated files; silent assumption-guessing on ambiguous prompts; skipping verification criteria before editing.

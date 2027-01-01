@@ -1,4 +1,4 @@
-# ORION v2.2 — Add-On & CLI Usage Guide (`readme-add-on.md`)
+# ORION v2.3 — Add-On & CLI Usage Guide (`readme-add-on.md`)
 
 Panduan ringkas cara menggunakan **installer multi-target**, **skrip helper/CLI**, **hook opt-in**, dan **add-on eksternal opsional** pada repositori `orion-assistant`. Semua perintah diasumsikan dijalankan dari root repositori kecuali disebutkan lain.
 
@@ -39,6 +39,14 @@ Saat `-Target` / `--target` dikosongkan di terminal interaktif, installer akan m
 ```
 
 > **Catatan keamanan:** `setup.ps1`/`setup.sh` selalu membuat backup `settings.json` sebelum menggabungkan hook, tidak pernah membaca `.env*`, dan hanya melakukan *prune* di dalam direktori skill milik ORION (skill pihak ketiga dan `~/.claude/orion.json` tidak tersentuh).
+
+### Pendamping Eksternal Opsional (Non-Vendor, Default OFF)
+
+ORION **tidak** mem-bundle atau memasang alat pihak ketiga berikut secara otomatis:
+
+- **Headroom** (`headroomlabs-ai/headroom`) — proxy HTTP kompresi konteks lokal (`headroom wrap claude` / `headroom proxy --port 8787`). *Perhatian keamanan:* mengarahkan `ANTHROPIC_BASE_URL` melalui proxy lokal — gunakan hanya pada mesin tepercaya dan pahami implikasi batas jendela konteks.
+- **Claude-Mem** (`thedotmack/claude-mem`) — plugin memori lintas sesi berbasis lifecycle hook + MCP search. *Catatan:* menggunakan daemon/database lokal tersendiri (berbeda dari `task_checkpoint.py` yang statis & bebas daemon); pastikan aturan privasi/redaksi Anda aktif.
+- **Memora** (`Codrihub/memora`, `AGPL-3.0`) — tetap opsional via `.\setup.ps1 -Target memora -DryRun`.
 
 ---
 

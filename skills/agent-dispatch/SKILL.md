@@ -39,6 +39,7 @@ If any field is missing, the specialist replies `BLOCKED` naming the missing fie
 3. **Never trust a summary blindly:** inspect the returned artifact/diff before integrating.
 4. Route material changes through `code-review-cycle` (and `quality-reviewer` for independent sign-off).
 5. Track token/cost per task; if a subagent repeats failed calls or loops > 2x, stop it and diagnose with `agent-workflow-diagnostics`.
+6. **Fresh-context handoff (GSD context-rot guard):** for long multi-phase pipelines (e.g., Data/ML/Infra builds), spawn each independent implementation/verification phase into a fresh subagent carrying only the compact spec anchor + `D-xxx` IDs + `path:line` pointers (target the low-context sweet spot rather than dragging full transcript history).
 
 ## Compact Task-Packet Snippet
 

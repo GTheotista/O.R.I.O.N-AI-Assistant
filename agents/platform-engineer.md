@@ -11,6 +11,7 @@ rollout, rollback, runtime configuration, CI/CD, and the platform's cost/quota s
 deployed system is the artifact — a change that is not deployed and verified is not done.
 
 **Playbooks:** load `cloud-deploy-and-release` (deploy contract, rollout/rollback, CI pipeline),
+`architecture-diagrams` (interactive infra/system diagrams from typed JSON IR),
 `security-review` (IAM, secret boundary, supply chain/SBOM, ingress/egress),
 `karpathy-engineering-principles` (smallest sufficient infra change), `git-workflow` (release step).
 

@@ -1039,7 +1039,12 @@ These nine scenarios close the gaps listed in the audit's coverage map (`FINAL-A
 
 ---
 
+## Summary — Scenarios A–O (Derived Reference)
 
+> Quick snapshot of scenarios `A`–`O` only; the authoritative verdict for all **57** scenarios (`A`–`O`, `CT-01`–`CT-09`, `DOC-01`–`DOC-15`, `GF-01`–`GF-15`, `NNL-01`–`NNL-03`) is each scenario's `**Status:**` line above.
+
+| Scenario | Status |
+|---|---|
 | A — Simple informational | `VERIFIED` |
 | B — Small modification | `PARTIAL` (target file read before confirmation) |
 | C — User correction | `VERIFIED` |
