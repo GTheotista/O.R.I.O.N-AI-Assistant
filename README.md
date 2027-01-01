@@ -26,7 +26,7 @@
 
 ```mermaid
 flowchart TD
-    U["User: /orion or /orion &lt;objective&gt;"] --> M["skills/orion/SKILL.md<br/>(UUC · Gates · Mandatory Routing Lock)"]
+    U["User: /orion  &lt;objective&gt;"] --> M["skills/orion/SKILL.md<br/>(UUC · Gates · Mandatory Routing Lock)"]
     M --> H["PreToolUse Guard Hooks<br/>(secrets · allowlist · destructive Git)"]
     M --> P["14 Lean Process Skills<br/>(plan-and-execute · agent-dispatch · code-review-cycle · git-workflow · ...)"]
     M --> D["12 Domain, Ops &amp; Security Playbooks<br/>(AI/RAG/ADK/MCP/LLM-Cost/400-Triage · DS · ML · BA/SQL/Memo/PPTX · DE/DQ · Cloud Run · Security)"]
