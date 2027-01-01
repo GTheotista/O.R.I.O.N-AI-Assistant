@@ -40,8 +40,8 @@ flowchart TD
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/GTheotista/O.R.I.O.N-AI-Assistant.git
-cd O.R.I.O.N-AI-Assistant
+git clone https://github.com/GTheotista/ORION-AI-Assistant.git
+cd ORION-AI-Assistant
 ```
 
 ### 2. Preview first (`dry-run` — writes nothing)
