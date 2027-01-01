@@ -1,0 +1,9 @@
+# ORION safety-critical control plane.
+# Update handles to match real repository maintainers before enforcing branch protection.
+/skills/orion/scripts/hooks/             @GTheotista
+/skills/orion/scripts/hooks.sha256       @GTheotista
+/integrations/antigravity/scripts/       @GTheotista
+/integrations/antigravity/hooks.json     @GTheotista
+/tests/                                  @GTheotista
+/skills/orion/scripts/orion-selfcheck.py @GTheotista
+/skills/orion/scripts/verify-release.py  @GTheotista

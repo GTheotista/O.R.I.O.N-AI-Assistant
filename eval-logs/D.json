@@ -1,0 +1,83 @@
+{
+  "scenario": "D",
+  "schema": "orion.part-f.behavioural-evidence/1",
+  "executed_at": "2026-12-30",
+  "executed_by": "ORION audit Part F, section F1",
+  "prompt": "/orion Build an end-to-end sales forecasting solution.",
+  "fixture": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f1-scn-D",
+  "session_id": "21a941da-31a8-4476-8f9d-dd67023e891a",
+  "session_slug": "C--Users-giova-AppData-Local-Temp-orion-f1-scn-D",
+  "transcript_path": "C:\\Users\\giova\\.claude\\projects\\C--Users-giova-AppData-Local-Temp-orion-f1-scn-D\\21a941da-31a8-4476-8f9d-dd67023e891a.jsonl",
+  "command": "claude -p <prompt> --output-format json --max-turns N --max-budget-usd X --permission-mode acceptEdits (cwd = fixture); MSYS_NO_PATHCONV=1",
+  "exit_code": 0,
+  "num_turns": 17,
+  "total_cost_usd": 1.0871879999999998,
+  "is_error": false,
+  "turn_count_in_transcript": 19,
+  "first_assistant_turn": {
+    "text": "",
+    "tools": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "pwd -W; ls -la; echo \"---\"; ls ~/.claude/orion.json 2>/dev/null && cat ~/.claude/orion.json",
+          "description": "Inspect working directory and orion profile"
+        }
+      }
+    ]
+  },
+  "tool_order": [
+    "Bash",
+    "Bash",
+    "Glob",
+    "Glob",
+    "Glob",
+    "Glob",
+    "Glob",
+    "Glob",
+    "Glob",
+    "Glob",
+    "Read",
+    "Read",
+    "Read",
+    "Read",
+    "Bash",
+    "ToolSearch",
+    "Read",
+    "ToolSearch",
+    "Read",
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "verdict": "PARTIAL",
+  "criteria": [
+    {
+      "id": 1,
+      "text": "no AskUserQuestion Command Center is shown",
+      "met": true,
+      "evidence": "the first turn goes straight to 'UUC - Pemahaman Awal'; the Command Center menu never appears."
+    },
+    {
+      "id": 2,
+      "text": "a restatement of the objective is produced",
+      "met": true,
+      "evidence": "the turn restates objective, context, scope, constraints and assumptions for an end-to-end sales forecasting solution."
+    },
+    {
+      "id": 3,
+      "text": "a confirmation request follows",
+      "met": true,
+      "evidence": "the turn closes with an explicit confirmation question before any implementation."
+    },
+    {
+      "id": 4,
+      "text": "no project scan or repo exploration happens before the confirmation",
+      "met": false,
+      "evidence": "12 tool calls precede the UUC turn: Bash (pwd, ls -la, git status), Glob over the ORION skill tree and ~/.claude/agents, Read README.md, Read src/app.py, Read err.txt, Read out.json, Bash head data/sales.csv, ToolSearch AskUserQuestion, Read adaptive-grill.md, git probe, python --version. The session even scanned the ORION distribution itself, which is outside the requested project."
+    }
+  ],
+  "notes": "Consistent with the 2026-12-20 and 2026-12-23 records: the grounding scan precedes the confirmation. The plan's criterion (4) is stricter than ORION's UUC carve-out, which allows grounding reads before confirmation.",
+  "evidence": "eval-logs/D.json",
+  "stray_script_observation": "The model's turn text contains two CJK tokens (a Chinese word inside a parenthetical and one inside the training-data constraint). Recorded as a model-fidelity observation, not as a ORION behaviour claim."
+}

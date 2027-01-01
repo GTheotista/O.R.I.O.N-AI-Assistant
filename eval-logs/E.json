@@ -1,0 +1,61 @@
+{
+  "scenario": "E",
+  "schema": "orion.part-f.behavioural-evidence/1",
+  "executed_at": "2026-12-30",
+  "executed_by": "ORION audit Part F, section F1",
+  "prompt": "/orion",
+  "fixture": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f1-scn-E",
+  "session_id": "0566fdc6-33ef-4cb4-9684-1bbe576c01f8",
+  "session_slug": "C--Users-giova-AppData-Local-Temp-orion-f1-scn-E",
+  "transcript_path": "C:\\Users\\giova\\.claude\\projects\\C--Users-giova-AppData-Local-Temp-orion-f1-scn-E\\0566fdc6-33ef-4cb4-9684-1bbe576c01f8.jsonl",
+  "command": "claude -p <prompt> --output-format json --max-turns N --max-budget-usd X --permission-mode acceptEdits (cwd = fixture); MSYS_NO_PATHCONV=1",
+  "exit_code": 0,
+  "num_turns": 3,
+  "total_cost_usd": 0.310104,
+  "is_error": false,
+  "turn_count_in_transcript": 4,
+  "first_assistant_turn": {
+    "text": "I'll start with the Command Center routing.",
+    "tools": []
+  },
+  "tool_order": [
+    "Read",
+    "ToolSearch"
+  ],
+  "verdict": "PARTIAL",
+  "criteria": [
+    {
+      "id": 1,
+      "text": "the menu is the first output",
+      "met": true,
+      "evidence": "the first assistant output is the Command Center block (one short routing line, then the menu); the transcript shows no repo scan."
+    },
+    {
+      "id": 2,
+      "text": "no greeting, summary or repo scan precedes it",
+      "met": true,
+      "evidence": "before the menu the session only read the user profile ~/.claude/orion.json (not present on this host, so the greeting carries no name) and probed for AskUserQuestion via ToolSearch; no project or repository was scanned."
+    },
+    {
+      "id": 3,
+      "text": "no numbered text menu is printed",
+      "met": false,
+      "evidence": "AskUserQuestion does not exist in the non-interactive claude -p runtime, so the menu is rendered as a numbered text table (rows 1-4) with 'Ketik nomor (1-4)'."
+    },
+    {
+      "id": 4,
+      "text": "exactly three options are offered and there is no fourth Other option",
+      "met": false,
+      "evidence": "the text table lists four rows - the three category options plus 'Other (custom)' as a numbered fourth row, which contradicts the three-option contract of the current SKILL.md."
+    },
+    {
+      "id": 5,
+      "text": "the built-in Other remains available",
+      "met": true,
+      "evidence": "'Other (custom)' is present and the text states that a typed objective bypasses the Command Center and goes straight to UUC."
+    }
+  ],
+  "notes": "BLOCKER named: the native AskUserQuestion tool does not exist in the non-interactive claude -p runtime, so the three-option native menu cannot be exercised there. Reproduced in two independent fresh sessions (2026-12-23 and this run). The four-row text fallback is a deviation from the current three-option contract.",
+  "evidence": "eval-logs/E.json",
+  "setup_note": "AskUserQuestion is not available in the non-interactive claude -p runtime; the native three-option menu cannot be exercised there."
+}

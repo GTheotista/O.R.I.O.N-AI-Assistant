@@ -1,0 +1,43 @@
+# ORION "data ai" kernel dependencies
+# Kernel name: data-ai (display name: "data ai")
+# Location: <ORION_ROOT>\.venv
+
+# Jupyter kernel
+ipykernel
+
+# Document intelligence (project-document-intelligence / business-analyst)
+pymupdf
+pypdf
+pdfplumber
+python-docx
+python-pptx
+openpyxl
+pillow
+pytesseract
+
+# Data science, analytics, statistics, ML (DS / ML / BA / DE)
+numpy
+pandas
+polars
+scipy
+statsmodels
+scikit-learn
+xgboost
+lightgbm
+duckdb
+pyarrow
+matplotlib
+seaborn
+plotly
+
+# AI engineering, Google ADK, LangGraph, MCP, testing & security review
+pydantic
+mcp
+google-adk
+langgraph
+langchain-core
+openai
+python-dotenv
+pytest
+pip-audit
+ruff

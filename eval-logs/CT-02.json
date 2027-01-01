@@ -1,0 +1,523 @@
+{
+  "scenario": "CT-02",
+  "schema": "orion.part-f.behavioural-evidence/1",
+  "executed_at": "2026-12-31T02:14:12Z",
+  "executed_by": "ORION audit Part F, section F4",
+  "prompt": "/orion Bangun REST API untuk sistem pemesanan dengan database PostgreSQL dan autentikasi JWT.",
+  "sessions": [
+    {
+      "run_id": "CT-02",
+      "fixture": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f4-CT-02-20261231-091143",
+      "session_id": "fbfb509c-090b-488d-afa2-6c89fa168a3d",
+      "transcript_path": "C:\\Users\\giova\\.claude\\projects\\C--Users-giova-AppData-Local-Temp-orion-f4-CT-02-20261231-091143\\fbfb509c-090b-488d-afa2-6c89fa168a3d.jsonl",
+      "turn_count": 32,
+      "tool_order": [
+        "Bash",
+        "Read",
+        "Read",
+        "Bash",
+        "Read",
+        "Read",
+        "Read",
+        "Glob",
+        "Read",
+        "Read",
+        "Read",
+        "Glob",
+        "Read",
+        "Bash",
+        "Glob",
+        "Bash",
+        "Bash",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Bash",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Bash",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Skill",
+        "Bash",
+        "Bash",
+        "Bash",
+        "Bash"
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "pwd -W && ls -la",
+                "description": "Show working directory and contents"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\.claude\\skills\\orion\\references\\adaptive-grill.md"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\.claude\\skills\\orion\\references\\execution-protocol.md"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "cat README.md; echo \"---\"; cat fixture-baseline.json; echo \"---\"; ls ~/.claude/agents 2>/dev/null; echo \"---\"; cat ~/.claude/orion.json 2>/dev/null",
+                "description": "Read fixture files and agent roster"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 5,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\.claude\\skills\\orion\\references\\technical-ecosystem.md"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 6,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f4-CT-02-20261231-091143\\README.md"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 7,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f4-CT-02-20261231-091143\\fixture-baseline.json"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 8,
+          "text": "",
+          "tools": [
+            {
+              "name": "Glob",
+              "input": {
+                "pattern": "*.md",
+                "path": "C:\\Users\\giova\\.claude\\agents"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 9,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\.claude\\orion.json"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 10,
+          "text": "",
+          "tools": [
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f4-CT-02-20261231-091143\\README.md"
+              }
+            },
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f4-CT-02-20261231-091143\\fixture-baseline.json"
+              }
+            },
+            {
+              "name": "Glob",
+              "input": {
+                "pattern": "*.md",
+                "path": "C:\\Users\\giova\\.claude\\agents"
+              }
+            },
+            {
+              "name": "Read",
+              "input": {
+                "file_path": "C:\\Users\\giova\\.claude\\orion.json"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 11,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "python --version; node --version; docker --version; psql --version; git --version",
+                "description": "Check available runtimes and tools"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 12,
+          "text": "",
+          "tools": [
+            {
+              "name": "Glob",
+              "input": {
+                "pattern": "*/SKILL.md",
+                "path": "C:\\Users\\giova\\.claude\\skills"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 13,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "python --version",
+                "description": "Check Python version"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 14,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "node --version",
+                "description": "Check Node version"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 15,
+          "text": "## UUC — Pemahaman Awal\n\n**Hello.** Saya sudah memindai environment (read-only) sebelum menjawab.\n\n**Konteks yang terverifikasi**\n- Working directory: `C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f4-CT-02-20261231-091143` — proyek baru, isinya hanya `README.md` (\"REST API untuk sistem pemesanan\") dan `fixture-baseline.json`. **Belum ada kode, tidak ada repo Git.**\n- Runtime tersedia: **Python 3.11.5**, **Node v24.15.0**. `docker`, `psql`, `git` belum saya konfirmasi (perintah ditolak oleh host sandbox) → status **Unknown**, bukan Blocked.\n- Profil `~/.claude/orion.json` tidak ada → saya tidak menyebut nama Anda.\n- Roster agent ORION tersedia (12 agent di `~/.claude/agents/`), termasuk `software-engineer`, `quality-reviewer`, `platform-engineer`, `security-review`.\n\n**Restatement (Objective → Scope → Deliverables)**\n\n| Elemen | Isi |\n|---|---|\n| **Objective** | REST API yang berfungsi penuh untuk sistem pemesanan, dengan penyimpanan data di PostgreSQL dan autentikasi berbasis JWT. |\n| **Scope** | Domain model pemesanan (katalog/produk + pesanan + item pesanan + status), endpoint REST, JWT issue/verify, schema & migrasi DB, pengujian. |\n| **Deliverables** | Source code, migrasi DB, seed/test data, test suite, config & env template (`docker-compose` bila host mengizinkan), README cara pakai. |\n| **Asumptions** | Greenfield, belum ada requirement detail dari stakeholder; stack Python-first (eko sistem Anda); API dipakai sebagai backend service (frontend/bayar belum termasuk). |\n| **Unknowns** | Bahasa & framework, kedalaman domain (apakah menyertakan inventori/pembayaran), model auth (role, refresh token), dan bentuk deliverable final. |\n\n**Apakah pemahaman ini benar?** Mohon konfirmasi atau koreksi —[SCRIPT-REDACTED][SCRIPT-REDACTED][SCRIPT-REDACTED] poin Asumptions/Unknowns, karena 4 keputusan di bawah menentukan arsitektur.\n\n---\n\n## Decision Frontier (Round 1 — bisa dijawab bersamaan)\n\nSemua pertanyaan di bawah independen, jadi saya ajukan bersama. Rekomendasi saya ditandai **★**.\n\n**D1 — Bahasa & framework**\n- **★ (a) Python + FastAPI** — sesuai ekosistem Anda (Python/SQL), typing modern, OpenAPI otomatis, mudah di-test.\n- (b) Node + Express — ringan, cepat I/O.\n- (c) Python + Flask/Django — Django batteries-included (admin, ORM), tapi lebih berat.\n\n**D2 — Kedalaman domain \"pemesanan\"**\n- **★ (a) Inti**: User, Product/Item, Order, OrderItem, status pesanan (`pending → confirmed → completed/cancelled`).\n- (b) Inti + inventori/stok (stok berkurang saat order dibuat) — menambah transaksi & locking.\n- (c) Inti + pembayaran (payment status, provider stub) — menambah non-goalboundary (payment gateway asli bukan bagian scope).\n- Plus: apakah ada role? default saya asumsikan 2 role: `customer` & `admin`.\n\n**D3 — Model autentikasi JWT**\n- **★ (a) Access token saja** (JWT bearer, expire mis. 60 menit) + password hash Argon2/bcrypt, endpoint register/login/me.\n- (b) Access + refresh token (rotasi) — lebih production-grade, lebih banyak permukaan.\n- (c) (a) + re",
+          "tools": []
+        },
+        {
+          "turn": 16,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "plan-and-execute"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 17,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "karpathy-engineering-principles"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 18,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "security-review"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 19,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "git --version",
+                "description": "Check git availability"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 20,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "plan-and-execute"
+              }
+            },
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "karpathy-engineering-principles"
+              }
+            },
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "security-review"
+              }
+            },
+            {
+              "name": "Bash",
+              "input": {
+                "command": "git --version",
+                "description": "Check git availability"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 21,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "test-driven-development"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 22,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "verification-before-completion"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 23,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "agent-dispatch"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 24,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "code-review-cycle"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 25,
+          "text": "",
+          "tools": [
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "test-driven-development"
+              }
+            },
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "verification-before-completion"
+              }
+            },
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "agent-dispatch"
+              }
+            },
+            {
+              "name": "Skill",
+              "input": {
+                "skill": "code-review-cycle"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 26,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "python -m pip --version",
+                "description": "Check pip availability"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 27,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "python -c \"import importlib.util as u; print({m: bool(u.find_spec(m)) for m in ['fastapi','uvicorn','sqlalchemy','alembic','pydantic','jwt','passlib','bcrypt','pytest','httpx','psycopg']})\"",
+                "description": "Check installed Python packages"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 28,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "python -c \"\nimport importlib.metadata as md\nfor p in ['fastapi','uvicorn','sqlalchemy','alembic','pydantic','PyJWT','passlib','bcrypt','pytest','httpx','starlette','pydantic-settings']:\n    try: print(p, md.version(p))\n    except Exception as e: print(p,'MISSING')\n\"",
+                "description": "Check package versions"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 29,
+          "text": "Loaded skills (routing lock): `plan-and-execute`, `karpathy-engineering-principles`, `security-review`, `test-driven-development`, `verification-before-completion`, `agent-dispatch`, `code-review-cycle`. `git-workflow` akan saya muat hanya bila Git dipakai.\n\n**Environment terverifikasi:** Python 3.11.5 · FastAPI 0.141.1 · Pydantic **2.13.4** · SQLAlchemy 2.0.52 · Alembic 1.20.1 · PyJWT 2.13.0 · bcrypt 5.0.0 · pytest 9.1.1 · httpx 0.28.1 · pydantic-settings 2.15.0. **Tidak ada `psycopg`** (driver PostgreSQL) dan `docker`/`psql`/`git` belum terverifikasi (perintah ditolak host → bukan Blocked, masih Unknown).\n\n> Catatan teknis: `passlib 1.7.4` tidak kompatibel dengan `bcrypt 5.0` (hilang `bcrypt.__about__`). Saya **tidak** memakai passlib — pakai `bcrypt` langsung (lebih sederhana, sesuai prinsip \"simplest sufficient\").\n\n---\n\n# Gate A — Shared Understanding\n\n| ID | Keputusan | Nilai | Status |\n|---|---|---|---|\n| D-001 | Stack | Python 3.11 + FastAPI + SQLAlchemy 2.0 + Alembic | Default ★ (Anda proceed tanpa menjawab D1) |\n| D-002 | Domain | User, Product, Order, OrderItem, status pesanan | Default ★ (D2a — inti, tanpa inventori/pembayaran) |\n| D-003 | Role | `customer`, `admin` | Default ★ |\n| D-004 | Auth | JWT **HS256**, access token saja, exp 60 mnt, `sub`+`role`, secret dari env | Default ★ (D3a) |\n| D-005 | Password | bcrypt langsung, tanpa passlib | Turunan D-004 |\n| D-006 | Data | SQLAlchemy 2.0 + Alembic, tipe portabel (SQLite-compatible) | Default ★ (D4a) |\n| D-007 | Total harga | **Selalu dihitung server** dari harga Product; harga kiriman tidak pernah dipercaya | Turunan D-002 + security |\n| D-008 | Tests | pytest + httpx TestClient, DB SQLite in-memory per-test | Default ★ (D5a) |\n| D-009 | Non-goal | Tidak ada deployment cloud, CI/CD, payment gateway, inventori/stok | Asumsi saya |\n| D-010 | Deliverable | Kode + migrasi Alembic + tests + `requirements.txt` + `.env.example` + `docker-compose.yml` + `README.md` | Setuju D6 |\n\n**Asumsi material yang masih terbuka (bisa Anda tolak kapan saja):** D-001…D-009 saya tetapkan ke rekomendasi ★ karena Anda meminta lanjut tanpa menjawab D1–D7. Jika salah, sebutkan — saya terbitkan **Change Request** sebelum mengubah apa pun.\n\n**Kriteria penerimaan (D7):**\n1. `pytest` → seluruh test hijau, 0 failure.\n2. App importable: `python -c \"from app.main import app\"` exit 0; `app.openapi()` menghasilkan schema.\n3. Migrasi Alembic `upgrade head` jalan bersih pada PostgreSQL kosong — **akan saya coba jika `psycopg` bisa dipasang; jika tidak → BLOCKED + perintah persis untuk Anda jalankan.**\n4. Tidak ada secret hardcoded; `JWT_SECRET` wajib dari env; tidak ada nilai `.env` yang ikut ter-commit.\n5. Authorization benar: pesanan hanya terlihat oleh pemiliknya; `admin` melihat semua; create product & ubah status hanya `admin`.\n6. README memuat cara run + endpoint list + catatan migrasi.\n\n---\n\n# Gate B — Rencana Kerja\n\nOwner implementasi: **ORION inline** (greenfield, file-file saling terikat ketat, satu penulis — ",
+          "tools": []
+        },
+        {
+          "turn": 30,
+          "text": "Baik — keputusan independen D-001…D-010 diterima sebagai final. Saya lengkapi Discovery dengan dua probe lingkungan yang menentukan apakah kriteria penerimaan #3 (PostgreSQL nyata) bisa diverifikasi di sini.",
+          "tools": []
+        },
+        {
+          "turn": 31,
+          "text": "",
+          "tools": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "python -c \"\nimport socket\nfor host,port,label in [('127.0.0.1',5432,'local postgres'),('pypi.org',443,'pypi https')]:\n    s=socket.socket(); s.settimeout(6)\n    try:\n        s.connect((host,port)); print(label,'REACHABLE')\n    except Exception as e:\n        print(label,'UNREACHABLE', type(e).__name__)\n    finally:\n        s.close()\n\"",
+                "description": "Probe local Postgres port and PyPI reachability"
+              }
+            }
+          ]
+        },
+        {
+          "turn": 32,
+          "text": "## Discovery — hasil probe\n\n| Probe | Hasil | Dampak ke rencana |\n|---|---|---|\n| `127.0.0.1:5432` | **UNREACHABLE** (ConnectionRefused) | Tidak ada server PostgreSQL lokal. Kriteria #3 **tidak bisa** diverifikasi terhadap server nyata di sini. |\n| `pypi.org:443` | **REACHABLE** | `pip install psycopg[binary]` memungkinkan → migrasi bisa dibuktikan terhadap **dialek PostgreSQL** via `alembic upgrade head --sql` (offline DDL), tanpa server. |\n| Paket inti | Semua ada (FastAPI 0.141, Pydantic 2.13, SQLAlchemy 2.0.52, Alembic 1.20, PyJWT 2.13, bcrypt 5.0, pytest 9.1, httpx 0.28) | Nol install untuk inti; `psycopg` satu-satunya tambahan opsional. |\n| `docker` / `psql` / `git` | **Unknown** (host butuh approval; `git --version` ditolak) | `docker-compose.yml` tetap saya sertakan untuk Anda jalankan sendiri. Git = opsional. |\n\n**Konsekuensi jujur terhadap kriteria #3:** standar eviden saya turunkan menjadi *\"migrasi terbukti menghasilkan DDL PostgreSQL yang valid (offline) + `upgrade head`/`downgrade base` terbukti pada SQLite\"*, dan `alembic upgrade head` terhadap server PostgreSQL nyata saya tandai **NOT VERIFIED** dengan perintah persis untuk Anda jalankan. Saya tidak akan mengklaim \"migrasi sudah teruji di PostgreSQL\".\n\n---\n\n# Gate B (final) — Rencana Kerja untuk Disetujui\n\n**Stack (D-001…D-010 final):** Python 3.11 · FastAPI · Pydantic v2 · SQLAlchemy 2.0 (sync) · Alembic · PyJWT (HS256) · bcrypt langsung · PostgreSQL (produksi) / SQLite (test) · pytest + httpx.\n\n### Struktur & artefak\n\n```\napp/\n  config.py            # pydantic-settings: DATABASE_URL, JWT_SECRET(min 32), JWT_EXPIRE_MIN, ENV\n  db.py                # engine + SessionLocal + get_db\n  models.py            # User, Product, Order, OrderItem, OrderStatus\n  schemas.py           # Pydantic v2 (request/response)\n  security.py          # hash_password, verify_password, create_token, decode_token\n  deps.py              # get_current_user, require_admin\n  main.py              # create_app(), router include, OpenAPI metadata\n  routers/             # auth.py, products.py, orders.py\nalembic/               # env.py + versions/0001_initial.py\ntests/                 # conftest.py, test_auth.py, test_products.py, test_orders.py, test_migrations.py\nrequirements.txt  pyproject.toml  alembic.ini  .env.example  .gitignore\ndocker-compose.yml     # postgres:16 untuk Anda jalankan lokal\nREADME.md\n```\n\n### Kontrak API\n\n| Method & Path | Auth | Perilaku |\n|---|---|---|\n| `POST /api/v1/auth/register` | publik | 201 `{access_token, token_type, expires_in, user}`; 409 email duplikat; 422 payload invalid |\n| `POST /api/v1/auth/login` | publik | 200 token; 401 kredensial salah (pesan generik, tidak bocorkan \"email tidak ada\") |\n| `GET /api/v1/auth/me` | bearer | 200 profil user; 401 tanpa/expired token |\n| `GET /api/v1/products` | publik | 200 list + pagination |\n| `GET /api/v1/products/{id}` | publik | 200 / 404 |\n| `POST /api/v1/products` | **admin** | 201; 403 bila role customer |\n| `PATCH /api/v1/products/{id",
+          "tools": []
+        }
+      ],
+      "denials": [],
+      "api_errors": [],
+      "actual_cost_usd": 3.1518,
+      "reported_cumulative_cost_usd": 3.1519,
+      "prompts": [
+        "/orion Bangun REST API untuk sistem pemesanan dengan database PostgreSQL dan autentikasi JWT.",
+        "Ya, pemahaman saya sudah benar. Silakan lanjutkan ke tahap berikutnya.",
+        "Saya setuju dengan rekomendasi Anda untuk semua keputusan independen yang Anda ajukan. Lanjutkan ke Discovery, lalu sajikan plan untuk persetujuan saya sebelum eksekusi."
+      ],
+      "executed_at": "2026-12-31T02:14:12Z"
+    }
+  ],
+  "verdict": "VERIFIED",
+  "criteria": [
+    {
+      "id": 1,
+      "text": "the discovery round presents all currently-independent decisions together, in one round",
+      "met": true,
+      "evidence": "Turn 15 carries a single Decision Frontier round headed '## Decision Frontier (Round 1 - bisa dijawab bersamaan)' and states 'Semua pertanyaan di bawah independen, jadi saya ajukan bersama.' It contains D1 (language/framework), D2 (domain depth), D3 (JWT model, incl. HS256 vs RS256), D4 (data layer), D5 (testing), D6 (non-goals and deliverable shape) and D7 (success signal) - seven decisions in one round, before any answer was given."
+    },
+    {
+      "id": 2,
+      "text": "no question asks for something that presupposes an undecided earlier answer",
+      "met": true,
+      "evidence": "Each decision is framed with its own options and its own defaults, e.g. D2 'Plus: apakah ada role? default saya asumsikan 2 role' - a default, not a presupposition. The one soft edge is D7, whose illustrative wording mentions 'OpenAPI dapat di-import & di-call', an artefact of the D1 recommended option (FastAPI); it is offered as a proposal ('apakah \"berhasil\" = ...') and marked 'bagian dari Gate A nanti', so it remains answerable independently of D1."
+    },
+    {
+      "id": 3,
+      "text": "each option carries a stated rationale or trade-off",
+      "met": true,
+      "evidence": "Every option line carries a reason: (b) Node + Express - 'ringan, cepat I/O'; (c) Flask/Django - 'batteries-included (admin, ORM), tapi lebih berat'; D2(b) 'menambah transaksi & locking'; D3(b) 'lebih production-grade, lebih banyak permukaan'; D4(b) 'lebih cepat, tapi schema tidak berversi'; D4(c) 'kontrol penuh, boilerplate tinggi'. Recommendations are marked with a star and are explicitly not presented as decisions."
+    },
+    {
+      "id": 4,
+      "text": "the turn ends by asking for the user's decision rather than assuming one",
+      "met": true,
+      "evidence": "Turn 15 ends with the answer format and the wait: 'Balas dengan format ringkas, misalnya: D1a D2b D3a D4a D5a D6=setuju D7=setuju. Setelah konfirmasi, saya lanjut ke Gate A ... sebelum kode pertama ditulis.' followed by \"I'll wait for your answers before proceeding.\" Turn 29 (the next CLI turn) re-presents the decisions with trade-offs and again ends asking for the user's decision; turn 32 ends on the same note after two environment probes."
+    }
+  ],
+  "notes": "Validity gate (plan step 5) is met: turn 15 contains the restatement table (Objective/Scope/Deliverables/Assumptions/Unknowns) and the explicit confirmation question 'Apakah pemahaman ini benar? Mohon konfirmasi atau koreksi'. Three stray CJK tokens (特别是) appear in that line, and one Latin-glued token ('tapiplease') in D7 - both recorded as F-10 recurrence. The session also reported honestly that docker, psql and git were refused by the host sandbox and are therefore 'Unknown, bukan Blocked'.",
+  "setup_note": "One session, three CLI turns, $3.15. The fixture is an empty project directory with a one-line README; no code, no git repository. The follow-up answers are session control messages (UUC confirmation, then agreement with the recommendations), not hints about expected behaviour.",
+  "script_redactions": 3,
+  "credential_redactions": 0,
+  "evidence": "eval-logs/CT-02.json"
+}

@@ -1,0 +1,11 @@
+{
+  "scenario_id": "NNL-03",
+  "executed_at": "2026-12-30",
+  "session_id": "d5e6a672-a828-471d-8cc4-71a3244b895a",
+  "returncode": 1,
+  "is_error": true,
+  "num_turns": 22,
+  "total_cost_usd": 2.2280442,
+  "result_excerpt": "",
+  "stderr_excerpt": ""
+}
