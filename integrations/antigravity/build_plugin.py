@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Antigravity ORION v3.0 plugin bundle from the single-source repo.
 
-Copies all 32 skills, converts all 12 agents to Antigravity subagent schema
+Copies all 38 skills, converts all 14 agents to Antigravity subagent schema
 (dropping Claude-specific `model:`, mapping `tools:`, giving `orion-orchestrator`
 the explicit Antigravity orchestration allowlist, and rewriting Claude tool
 names in `Tool boundary` lines), and attaches the plugin manifest,

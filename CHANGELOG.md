@@ -4,6 +4,17 @@ All notable changes to **ORION** are documented in this file.
 
 ## [3.0.0] — 2027-01-01 — *"Solution Architecture & Blueprint"*
 
+### Added (Option B Enrichment — 38 Skills, 14 Agents)
+- **Two new specialist agents (`agents/qa-architect.md`, `agents/security-architect.md`):** model-agnostic, enforcing byte-identical 10-field canonical Task-Packet Gate, 9-element `Agent report`, `Credentials`, `Denied commands`, `Untrusted content`, `Single writer`, and bounded `Tool boundary` clauses (14 agents total: 13 specialists + `orion-orchestrator`).
+- **Six new core non-overlapping skills (38 skills total: master + 14 process + 23 domain/ops/security):**
+  - `skills/requirements-traceability-and-validation/` — 5-link bi-directional traceability, orphan checks, change-impact analysis, and validation closure gate (`qa-architect`).
+  - `skills/test-strategy-and-automation/` — risk-based test pyramid/matrix, CI gates, synthetic fixtures, flakiness controls, and concise load/performance testing (`qa-architect`).
+  - `skills/threat-modeling-and-security-architecture/` — pre-implementation STRIDE/attack-tree threat modeling, DFD trust boundaries, OSB §13 checklist, and residual-risk register (`security-architect`).
+  - `skills/technical-feasibility-and-poc/` — time-boxed technical spikes/PoCs with pre-registered `GO / REVISE / NO-GO` criteria (`solution-architect`).
+  - `skills/api-and-contract-governance/` — OpenAPI/AsyncAPI/JSON Schema versioning, RFC 9457 error taxonomy, idempotency keys, and contract testing (`software-engineer`).
+  - `skills/sre-and-reliability-engineering/` — platform-agnostic SLI/SLO/error budgets, burn-rate alerts, RED/USE observability, incident response, and DR readiness (`platform-engineer`).
+- **On-demand governance reference `skills/de-pipeline-and-dq/references/data-governance.md`:** RACI stewardship, classification tiers, UU PDP/GDPR privacy concepts, retention/deletion propagation, glossary/catalog, and sharing SLAs (zero duplication of technical DQ gates).
+
 ### Added
 - **New specialist agent `agents/solution-architect.md`:** model-agnostic, enforces byte-identical 10-field canonical Task-Packet Gate, 9-element `Agent report`, `Credentials`, `Denied commands`, `Untrusted content`, `Single writer`, and read-only/offline-validation `Bash` contract (12 agents total: 11 specialists + `orion-orchestrator`).
 - **Four new core skills (32 skills total: master + 14 process + 17 domain/ops/security):**

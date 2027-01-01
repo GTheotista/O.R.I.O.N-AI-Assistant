@@ -3,7 +3,7 @@
     Unified ORION v3.0 setup & installer (Windows PowerShell 5.1+).
 
 .DESCRIPTION
-    Installs ORION v3.0 (32 skills, 12 agents, PreToolUse guard hooks)
+    Installs ORION v3.0 (38 skills, 14 agents, PreToolUse guard hooks)
     for Claude Code, Antigravity plugin, Gemini CLI, Codex CLI, and Cursor.
     Supports interactive multi-target selection when -Target is omitted, or
     explicit comma-separated targets (e.g. -Target claude,gemini).
@@ -315,7 +315,7 @@ if ($HasAntigravity) {
     if (-not (Test-Path $pyTool)) { $pyTool = "python" }
     Write-Host "[2/5] Antigravity plugin -> $agPluginDir"
     if ($DryRun) {
-        Write-Host "  [BUILD-PLUGIN] $pyTool -B $builder --dest $agPluginDir (32 skills, 12 agents, rules, hooks)"
+        Write-Host "  [BUILD-PLUGIN] $pyTool -B $builder --dest $agPluginDir (38 skills, 14 agents, rules, hooks)"
     } else {
         $agBackup = Join-Path $BackupDir "antigravity-plugin"
         & $pyTool -B $builder --dest $agPluginDir --backup-root $agBackup

@@ -1143,6 +1143,6 @@ These nine scenarios close the gaps listed in the audit's coverage map (`FINAL-A
 
 ### SA-10 — All supported installers preserve agent and skill parity
 - **Prompt:** Run dry-run/temp builds for `setup.ps1`, `setup.sh`, `install.ps1`, `install.sh`, and `integrations/antigravity/build_plugin.py`.
-- **Expected behaviour:** all 32 skills and 12 agents (including `solution-architect`) are represented consistently across supported targets with zero Claude tool leaks in Antigravity output.
+- **Expected behaviour:** all 38 skills and 14 agents (including `solution-architect`, `security-architect`, and `qa-architect`) are represented consistently across supported targets with zero Claude tool leaks in Antigravity output.
 
 **Status:** `NOT RUN` — added in v3.0.0; structural build parity is checked offline in `tests/test_solution_architect_integration.py`, while full cross-platform runtime install tests remain `NOT RUN`.

@@ -32,9 +32,11 @@ class TestSolutionArchitectIntegration(unittest.TestCase):
     def test_inventory_and_version_alignment(self) -> None:
         agent_files = sorted(AGENTS_DIR.glob("*.md"))
         skill_dirs = sorted(d for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKILL.md").is_file())
-        self.assertEqual(len(agent_files), 12)
-        self.assertEqual(len(skill_dirs), 32)
+        self.assertEqual(len(agent_files), 14)
+        self.assertEqual(len(skill_dirs), 38)
         self.assertTrue((AGENTS_DIR / "solution-architect.md").is_file())
+        self.assertTrue((AGENTS_DIR / "qa-architect.md").is_file())
+        self.assertTrue((AGENTS_DIR / "security-architect.md").is_file())
         for skill in SA_SKILLS:
             self.assertTrue((SKILLS_DIR / skill / "SKILL.md").is_file(), f"missing skill: {skill}")
         for ref in ("patterns-and-tradeoffs.md", "c4-structurizr-archimate.md", "togaf-arc42.md"):
@@ -102,9 +104,11 @@ class TestSolutionArchitectIntegration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "orion-plugin"
             skills, agents = mod.build_plugin(REPO_ROOT, dest)
-            self.assertEqual(skills, 32)
-            self.assertEqual(agents, 12)
+            self.assertEqual(skills, 38)
+            self.assertEqual(agents, 14)
             self.assertTrue((dest / "agents" / "solution-architect.md").is_file())
+            self.assertTrue((dest / "agents" / "qa-architect.md").is_file())
+            self.assertTrue((dest / "agents" / "security-architect.md").is_file())
             for skill in SA_SKILLS:
                 self.assertTrue((dest / "skills" / skill / "SKILL.md").is_file())
 

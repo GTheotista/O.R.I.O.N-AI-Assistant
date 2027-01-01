@@ -4,8 +4,8 @@
 
 Bundled Antigravity plugin packaging **ORION v3.0.0 ("Solution Architecture & Blueprint")** as a single toggleable unit:
 
-- **32 skills** (master `orion` + 14 lean process skills + 17 domain/ops/security playbooks including `solution-architecture`, `blueprint-design-and-specification`, `architecture-decision-records`, `architecture-quality-review`, `architecture-diagrams`, `google-adk.md`, `llm-request-efficiency`, `claude-api-error-triage`, `presentation-drafting`, and `cloud-deploy-and-release`)
-- **12 agents** (11 specialists incl. `solution-architect` + `orion-orchestrator`, converted to Antigravity's `subagent: true` / native `tools:` schema)
+- **38 skills** (master `orion` + 14 lean process skills + 23 domain/ops/security playbooks including `solution-architecture`, `blueprint-design-and-specification`, `architecture-decision-records`, `architecture-quality-review`, `technical-feasibility-and-poc`, `requirements-traceability-and-validation`, `test-strategy-and-automation`, `threat-modeling-and-security-architecture`, `api-and-contract-governance`, `sre-and-reliability-engineering`, `architecture-diagrams`, `google-adk.md`, `llm-request-efficiency`, `claude-api-error-triage`, `presentation-drafting`, `cloud-deploy-and-release`, and `de-pipeline-and-dq/references/data-governance.md`)
+- **14 agents** (13 specialists incl. `solution-architect`, `security-architect`, `qa-architect` + `orion-orchestrator`, converted to Antigravity's `subagent: true` / native `tools:` schema)
 - **`rules/AGENTS.md`** (always-on UUC, Mandatory Routing Lock, Change Control, and safety rules while enabled)
 - **`hooks.json` + `scripts/orion_ag_guard.py`** (hardened `PreToolUse` guard covering `read_file|edit_file|write_file|run_command|run_workflow`: per-segment analysis, PowerShell/env-dump/pathlib/concat hardening, safe `.env.example`/`.template`/`.sample`/`.dist` allowlist, and self-tamper write protection on `hooks.json` & guard scripts)
 - **`scripts/check_ag_plugin.py`** (standalone Antigravity parity checker + unit test suite for `orion_ag_guard.py`)

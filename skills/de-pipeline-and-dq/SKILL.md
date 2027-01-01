@@ -51,3 +51,7 @@ checks:
 ```
 
 Source-target contract + idempotent pipeline/SQL code + DQ gate definitions & test results + PII/retention checklist + backfill/rollback runbook. On host/DB denial, fail fast as `BLOCKED` (never wrap/retry).
+
+## Optional Companion Reference
+
+- **Governance, stewardship & privacy:** load `references/data-governance.md` (on demand only) for RACI ownership/stewardship, classification tiers, UU PDP/GDPR privacy concepts, retention/deletion propagation, data catalog/glossary, and data-sharing SLAs.

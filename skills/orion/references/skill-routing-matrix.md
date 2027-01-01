@@ -1,6 +1,6 @@
 # Skill Routing Matrix (ORION v3.0 — "Solution Architecture & Blueprint")
 
-Use this matrix to select the **smallest sufficient workflow**: 14 lean process skills + 17 deep domain/security/operations playbooks (31 non-ORION skills total). A skill's presence does not mean it must be loaded on every request.
+Use this matrix to select the **smallest sufficient workflow**: 14 lean process skills + 23 deep domain/security/operations playbooks (37 non-ORION skills total). A skill's presence does not mean it must be loaded on every request.
 
 All paths in this file are relative to the ORION skill root (`~/.claude/skills/orion/` for a global install).
 
@@ -24,6 +24,12 @@ All paths in this file are relative to the ORION skill root (`~/.claude/skills/o
 | Turn BA outputs / structured requirements into **ORION Solution Blueprint (OSB)** | `blueprint-design-and-specification` | `solution-architect` (after `business-analyst` if raw docs) |
 | Create, supersede, index, or audit Architecture Decision Records (`templates/adr.md`) | `architecture-decision-records` | `solution-architect` |
 | Independent 13-dimension architecture/OSB/ADR quality review (`P0`–`P3`) | `architecture-quality-review` | `quality-reviewer` + `security-review` |
+| Time-boxed spike / PoC to validate high-risk technical assumptions (`GO/REVISE/NO-GO`) | `technical-feasibility-and-poc` | `solution-architect` (+ domain specialist for spike) |
+| End-to-end 5-link bi-directional traceability, orphan checks, change impact & validation closure | `requirements-traceability-and-validation` | `qa-architect` (+ `business-analyst` / `solution-architect`) |
+| System-level test strategy, test pyramid/matrix, CI gates, fixtures & concise load testing | `test-strategy-and-automation` | `qa-architect` |
+| Pre-implementation threat modeling (STRIDE/attack trees), trust boundaries & OSB §13 | `threat-modeling-and-security-architecture` | `security-architect` (+ `quality-reviewer` later) |
+| Service/API contracts (OpenAPI/AsyncAPI/JSON Schema), versioning, RFC 9457, contract tests | `api-and-contract-governance` | `software-engineer` (+ `qa-architect` / `solution-architect`) |
+| Platform-agnostic SLI/SLO/error budgets, burn-rate alerts, RED/USE, incidents, DR drills | `sre-and-reliability-engineering` | `platform-engineer` |
 | LLM prompts, RAG chunking/retrieval, groundedness, evals, cost/latency | `ai-rag-and-eval` | `ai-engineer` |
 | Reduce LLM provider API **request count** / cost (caching, routing, batch, budgets) | `llm-request-efficiency` | `ai-engineer` (+ `software-engineer` for code) |
 | Claude/Anthropic API errors from Claude Code (HTTP 400 A–F, UNKNOWN, non-400 routing) | `claude-api-error-triage` | `ai-engineer` (+ `software-engineer` for classifier) |
@@ -35,7 +41,7 @@ All paths in this file are relative to the ORION skill root (`~/.claude/skills/o
 | Train, validate, tune, package, serve, monitor drift, rollback ML/DL | `ml-experiment-lifecycle` | `ml-engineer` |
 | KPI tree, cohort/funnel/retention/RFM SQL, variance decomposition | `ba-kpi-and-sql-analytics` | `business-analyst` |
 | 1-page exec memo (SCQA/Pyramid), ROI/business case, BRD/PRD, BI dashboard spec | `ba-storytelling-and-specs` | `business-analyst` |
-| ETL/ELT, SQL warehouse models, idempotency, DQ gates, lineage, backfill | `de-pipeline-and-dq` | `data-engineer` |
+| ETL/ELT, SQL warehouse models, idempotency, DQ gates, lineage, backfill *(+ data governance/privacy ref)* | `de-pipeline-and-dq` *(+ `de-pipeline-and-dq/references/data-governance.md`)* | `data-engineer` |
 | Claude Code login / SSO / MFA blocker | `claude-code-auth` | none |
 | Create, revise, test, or package a skill | `writing-skills` | `agent-workflow-diagnostics` |
 | Repeated errors, drift, poor routing, or excessive cost/tokens | `agent-workflow-diagnostics` | `context-and-token-budget` |

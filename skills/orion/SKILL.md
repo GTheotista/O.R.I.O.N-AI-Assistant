@@ -91,17 +91,18 @@ Load only the smallest relevant set (`references/skill-routing-matrix.md`):
 - Context / repo / docs: `graphify-project-mapping` (owns Graphify lifecycle), `context-and-token-budget`, `project-document-intelligence`
 - Auth / meta: `claude-code-auth`, `writing-skills`, `agent-workflow-diagnostics`
 
-**Domain, Ops & Security Playbooks (17):**
-- Solution Architecture: `solution-architecture`, `blueprint-design-and-specification`, `architecture-decision-records`, `architecture-quality-review`
+**Domain, Ops & Security Playbooks (23):**
+- Solution Architecture: `solution-architecture`, `blueprint-design-and-specification`, `architecture-decision-records`, `architecture-quality-review`, `technical-feasibility-and-poc`
+- QA & Traceability: `requirements-traceability-and-validation`, `test-strategy-and-automation`
 - AI Engineer: `ai-rag-and-eval`, `ai-agent-and-mcp`, `llm-request-efficiency` (API request/cost), `claude-api-error-triage` (400 A–F / non-400)
 - Data Scientist & ML: `ds-eda-and-statistics` (EDA/leakage/A-B/causal), `ml-experiment-lifecycle` (splits/baseline/drift/rollback)
 - Business Analyst: `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting` (`.pptx` + ledger + visual QA)
-- Data Engineer & Platform: `de-pipeline-and-dq` (contracts/DQ/backfill), `cloud-deploy-and-release` (Cloud Run digest/canary/rollback), `architecture-diagrams` (JSON IR → HTML/SVG)
-- Security: `security-review` (diff, FP check, sharp edges, defaults, supply chain, variants)
+- Data, API & Platform: `de-pipeline-and-dq` (contracts/DQ/backfill), `api-and-contract-governance`, `sre-and-reliability-engineering`, `cloud-deploy-and-release` (Cloud Run), `architecture-diagrams` (JSON IR → HTML/SVG)
+- Security: `threat-modeling-and-security-architecture` (design-time), `security-review` (diff/FP/deps)
 
 ## Specialist agents & scope
 
-Global roster (`~/.claude/agents/`, overridden per-repo by `<project>/.claude/agents/` without removing safety boundaries): `orion-orchestrator`, `business-analyst`, `solution-architect`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `platform-engineer`, `software-engineer`, `research-analyst`, `quality-reviewer`, `git-release-manager`.
+Global roster (`~/.claude/agents/`, overridden per-repo by `<project>/.claude/agents/` without removing safety boundaries): `orion-orchestrator`, `business-analyst`, `solution-architect`, `security-architect`, `qa-architect`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `platform-engineer`, `software-engineer`, `research-analyst`, `quality-reviewer`, `git-release-manager`.
 
 Enumerate actual runtime agents before assigning ownership. Pass all 10 canonical task-packet fields (`references/agent-delegation-contract.md`). Serialize shared-file writes (no concurrent writers). The orchestrator owns scope, approvals, integration, and final claims.
 
