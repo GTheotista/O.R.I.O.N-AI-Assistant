@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Antigravity ORION v2.0 plugin bundle from the single-source repo.
+"""Build the Antigravity ORION v2.3 plugin bundle from the single-source repo.
 
-Copies all 23 skills, converts all 10 agents to Antigravity subagent schema
-(dropping Claude-specific `model:` and mapping `tools:`), and attaches the
-plugin manifest, rules/AGENTS.md, hooks.json, guard script, and banner.
+Copies all 28 skills, converts all 11 agents to Antigravity subagent schema
+(dropping Claude-specific `model:`, mapping `tools:`, giving `orion-orchestrator`
+the explicit Antigravity orchestration allowlist, and rewriting Claude tool
+names in `Tool boundary` lines), and attaches the plugin manifest,
+rules/AGENTS.md, hooks.json, guard script, parity checker, and banner.
 
 Usage:
     python -B integrations/antigravity/build_plugin.py --dest <plugin_dir>
@@ -30,6 +32,47 @@ TOOL_MAP = {
     "WebFetch": ["search_web"],
 }
 
+ORCHESTRATOR_AG_TOOLS = [
+    "read_file",
+    "edit_file",
+    "write_file",
+    "run_command",
+    "manage_task",
+    "search_web",
+    "invoke_subagent",
+    "send_message",
+    "manage_subagents",
+    "ask_question",
+]
+
+
+def _rewrite_tool_boundary(body: str, agent_name: str, mapped_tools: list[str]) -> str:
+    """Keep agent body Tool boundary consistent with Antigravity frontmatter."""
+    if agent_name == "orion-orchestrator":
+        tool_list = ", ".join(f"`{t}`" for t in mapped_tools)
+        replacement = (
+            f"- **Tool boundary** — Antigravity frontmatter explicitly declares the orchestration "
+            f"allowlist ({tool_list}) so the orchestrator can consult the user and spawn/coordinate "
+            f"subagents without silently losing delegation capability. Every specialist role declares "
+            f"a narrowed allowlist. The orchestrator still obeys the approval gates and permission "
+            f"rules of the `orion` skill, and its own authority over scope, approval and final "
+            f"delivery is never delegated."
+        )
+        return re.sub(r"^- \*\*Tool boundary\*\* — .*$", replacement, body, count=1, flags=re.M)
+
+    def _convert_line(match: re.Match[str]) -> str:
+        line = match.group(0)
+        line = line.replace("Read, Write, Edit, Grep, Glob and Bash", "`read_file`, `write_file`, `edit_file`, `run_command`, and `manage_task`")
+        line = line.replace("Read, Grep, Glob, Bash, Write and Edit", "`read_file`, `write_file`, `edit_file`, `run_command`, and `manage_task`")
+        line = line.replace("Read, Grep, Glob, Bash, WebFetch and WebSearch", "`read_file`, `run_command`, `manage_task`, and `search_web`")
+        line = line.replace("Read, Grep, Glob and Bash", "`read_file`, `run_command`, and `manage_task`")
+        line = line.replace("Use Bash only", "Use `run_command` only")
+        line = line.replace("Bash is restricted", "`run_command` is restricted")
+        line = line.replace('"read-only Bash"', '"read-only `run_command`"')
+        return line
+
+    return re.sub(r"^- \*\*Tool boundary\*\* — .*$", _convert_line, body, count=1, flags=re.M)
+
 
 def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -> tuple[int, int]:
     src_skills = repo_root / "skills"
@@ -47,8 +90,11 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
     for sub in ("skills", "agents", "rules", "scripts", "assets"):
         (dest / sub).mkdir(parents=True, exist_ok=True)
 
-    # 1. Copy plugin metadata, rules, hooks, and guard script
-    for rel in ("plugin.json", "hooks.json", "README.md", "rules/AGENTS.md", "scripts/orion_ag_guard.py"):
+    # 1. Copy plugin metadata, rules, hooks, guard script, and parity checker
+    copy_rels = ["plugin.json", "hooks.json", "README.md", "rules/AGENTS.md", "scripts/orion_ag_guard.py"]
+    if (src_tpl / "scripts" / "check_ag_plugin.py").is_file():
+        copy_rels.append("scripts/check_ag_plugin.py")
+    for rel in copy_rels:
         shutil.copy2(src_tpl / rel, dest / rel)
 
     banner = repo_root / "assets" / "orion-banner.jpg"
@@ -57,11 +103,9 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
 
     # 2. Copy all skills intact (in-place + prune stale files per owned skill)
     skill_count = 0
-    owned_skill_names: set[str] = set()
     for d in sorted(src_skills.iterdir()):
         if not d.is_dir() or not (d / "SKILL.md").is_file():
             continue
-        owned_skill_names.add(d.name)
         target_skill = dest / "skills" / d.name
         shutil.copytree(
             d,
@@ -84,9 +128,7 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
 
     # 3. Convert all agents to Antigravity subagent schema (model-agnostic)
     agent_count = 0
-    owned_agent_files: set[str] = set()
     for f in sorted(src_agents.glob("*.md")):
-        owned_agent_files.add(f.name)
         txt = f.read_text(encoding="utf-8")
         parts = txt.split("---", 2)
         fm_raw = parts[1].strip() if len(parts) >= 3 else ""
@@ -101,8 +143,10 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
         if not (desc.startswith('"') and desc.endswith('"')):
             desc = json.dumps(desc, ensure_ascii=False)
 
-        if m_tools:
-            mapped: list[str] = []
+        if name == "orion-orchestrator":
+            mapped = list(ORCHESTRATOR_AG_TOOLS)
+        elif m_tools:
+            mapped = []
             for tok in (t.strip() for t in m_tools.group(1).split(",") if t.strip()):
                 for nt in TOOL_MAP.get(tok, []):
                     if nt not in mapped:
@@ -110,6 +154,7 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
         else:
             mapped = ["read_file", "edit_file", "write_file", "run_command", "manage_task", "search_web"]
 
+        converted_body = _rewrite_tool_boundary(body, name, mapped)
         new_fm = (
             f"---\n"
             f"name: {name}\n"
@@ -119,14 +164,14 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
             f"tools: [{', '.join(mapped)}]\n"
             f"---\n\n"
         )
-        (dest / "agents" / f.name).write_text(new_fm + body, encoding="utf-8")
+        (dest / "agents" / f.name).write_text(new_fm + converted_body, encoding="utf-8")
         agent_count += 1
 
     return skill_count, agent_count
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build ORION v2.0 Antigravity plugin bundle.")
+    parser = argparse.ArgumentParser(description="Build ORION v2.3 Antigravity plugin bundle.")
     parser.add_argument("--dest", required=True, type=Path, help="Target plugin directory (e.g. ~/.gemini/config/plugins/orion)")
     parser.add_argument("--backup-root", type=Path, default=None, help="Optional directory to back up an existing plugin before replacing")
     args = parser.parse_args()

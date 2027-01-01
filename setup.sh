@@ -366,10 +366,15 @@ if [[ "$INSTALL_APPS" -eq 1 ]]; then
 fi
 
 # 5. Verify
-if [[ "$SKIP_VERIFY" -eq 0 && "$DRY_RUN" -eq 0 && "$HAS_CLAUDE" -eq 1 ]]; then
+if [[ "$SKIP_VERIFY" -eq 0 && "$DRY_RUN" -eq 0 && ( "$HAS_CLAUDE" -eq 1 || "$HAS_ANTIGRAVITY" -eq 1 ) ]]; then
   echo "[5/5] Verifying installed ORION copy..."
   PY_RUN="$REPO_ROOT/.venv/bin/python"; [[ -x "$PY_RUN" ]] || PY_RUN="python3"
-  "$PY_RUN" -B "$CLAUDE_DIR/skills/orion/scripts/orion-selfcheck.py"
+  if [[ "$HAS_CLAUDE" -eq 1 ]]; then
+    "$PY_RUN" -B "$CLAUDE_DIR/skills/orion/scripts/orion-selfcheck.py"
+  fi
+  if [[ "$HAS_ANTIGRAVITY" -eq 1 && -f "$AG_PLUGIN/scripts/check_ag_plugin.py" ]]; then
+    "$PY_RUN" -B "$AG_PLUGIN/scripts/check_ag_plugin.py"
+  fi
 fi
 
 echo ""

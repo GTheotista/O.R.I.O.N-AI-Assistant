@@ -498,13 +498,24 @@ if ($InstallApps) {
 }
 
 # 5. Verify installed copy
-if (-not $SkipVerify -and -not $DryRun -and $HasClaude) {
+if (-not $SkipVerify -and -not $DryRun -and ($HasClaude -or $HasAntigravity)) {
     Write-Host "[5/5] Verifying installed ORION copy..."
-    $installedCheck = Join-Path $ClaudeDir "skills\orion\scripts\orion-selfcheck.py"
     $pyRun = Join-Path $RepoRoot ".venv\Scripts\python.exe"
     if (-not (Test-Path $pyRun)) { $pyRun = "python" }
-    if (Test-Path $installedCheck) {
-        & $pyRun -B $installedCheck
+    if ($HasClaude) {
+        $installedCheck = Join-Path $ClaudeDir "skills\orion\scripts\orion-selfcheck.py"
+        if (Test-Path $installedCheck) {
+            & $pyRun -B $installedCheck
+        }
+    }
+    if ($HasAntigravity) {
+        $agCheck = Join-Path $agPluginDir "scripts\check_ag_plugin.py"
+        if (Test-Path $agCheck) {
+            & $pyRun -B $agCheck
+            if ($LASTEXITCODE -ne 0) {
+                throw "Antigravity plugin verification failed (exit $LASTEXITCODE)."
+            }
+        }
     }
 } else {
     Write-Host "[5/5] Verification skipped (DryRun=$DryRun, SkipVerify=$SkipVerify)."
