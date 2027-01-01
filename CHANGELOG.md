@@ -2,6 +2,25 @@
 
 All notable changes to **ORION** are documented in this file.
 
+## [3.0.0] — 2027-01-01 — *"Solution Architecture & Blueprint"*
+
+### Added
+- **New specialist agent `agents/solution-architect.md`:** model-agnostic, enforces byte-identical 10-field canonical Task-Packet Gate, 9-element `Agent report`, `Credentials`, `Denied commands`, `Untrusted content`, `Single writer`, and read-only/offline-validation `Bash` contract (12 agents total: 11 specialists + `orion-orchestrator`).
+- **Four new core skills (32 skills total: master + 14 process + 17 domain/ops/security):**
+  - `skills/solution-architecture/` (+ `references/patterns-and-tradeoffs.md`, `references/c4-structurizr-archimate.md`, `references/togaf-arc42.md`) adapted conceptually from `alirezarezvani/claude-skills` (`engineering-team/skills/senior-architect`) and `Jeffallan/claude-skills` (`skills/architecture-designer`).
+  - `skills/blueprint-design-and-specification/` — transforms Business Analyst outputs into **ORION Solution Blueprints (OSB)**.
+  - `skills/architecture-decision-records/` — ADR lifecycle governance reusing canonical `skills/orion/templates/adr.md` (zero duplicate template).
+  - `skills/architecture-quality-review/` — independent 13-dimension (`P0`–`P3`) architecture review playbook owned by `quality-reviewer`.
+- **New canonical template `skills/orion/templates/solution-blueprint.md` (10 templates total):** 20 conditional OSB sections with canonical Evidence labels (`VERIFIED`, `USER_PROVIDED`, `INFERRED`, `ASSUMPTION`, `UNKNOWN`, `BLOCKED`) + scoped extension `REQUIRES CONFIRMATION`.
+- **Behavioral test scenarios `SA-01`–`SA-10`** added to `skills/orion/references/behavioral-test-plan.md` (marked `NOT RUN` pending live session execution) and structural/parity unit tests in `tests/test_solution_architect_integration.py`.
+
+### Changed
+- **Release version bumped to `v3.0.0`** across `SKILL.md`, `skills/orion/README.md`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `setup.ps1`, `setup.sh`, `integrations/antigravity/*`, and `skill-routing-matrix.md`.
+- **`architecture-diagrams` & `render_diagram.py`:** expanded `ALLOWED_TYPES` with `c4_context`, `c4_container`, `c4_component`, `deployment`, `integration`, `data_flow`, and `trust_boundary`; updated `tests/test_render_diagram.py`.
+- **`orion-orchestrator.md` & `quality-reviewer.md`:** added complexity-aware BA -> Solution Architect -> Specialists -> Quality Reviewer routing rules while keeping simple tasks lightweight.
+- **`orion-selfcheck.py`:** updated inventory constants (`32` skills, `31` non-ORION, `12` agents, `10` templates) and `OWNED_SKILL_NAMES` / `OWNED_AGENT_NAMES`.
+- **Manifests:** regenerated `tests/distribution-files.sha256.expected` (control-plane `hooks.sha256` unchanged).
+
 ## [2.3.0] — 2027-01-01 — *"Ecosystem & Architecture"*
 
 ### Added

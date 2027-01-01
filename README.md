@@ -3,12 +3,12 @@
 
   <h1>ORION — Operational Reasoning &amp; Intelligence Optimization Network</h1>
   <p><strong><em>Beyond Data. Beyond Intelligence.</em></strong></p>
-  <p><strong>Engineering Intelligence Edition · Release <code>v2.3.0</code> ("Ecosystem &amp; Architecture")</strong></p>
+  <p><strong>Engineering Intelligence Edition · Release <code>v3.0.0</code> ("Solution Architecture &amp; Blueprint")</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v2.3.0-0ea5e9?style=flat-square" alt="Release v2.3.0" />
-    <img src="https://img.shields.io/badge/skills-28_(14_process_%2B_13_domain%2Fops_%2B_master)-2563eb?style=flat-square" alt="28 Skills" />
-    <img src="https://img.shields.io/badge/agents-11_(10_specialists_%2B_orchestrator)-1d4ed8?style=flat-square" alt="11 Agents" />
+    <img src="https://img.shields.io/badge/release-v3.0.0-0ea5e9?style=flat-square" alt="Release v3.0.0" />
+    <img src="https://img.shields.io/badge/skills-32_(14_process_%2B_17_domain%2Fops_%2B_master)-2563eb?style=flat-square" alt="32 Skills" />
+    <img src="https://img.shields.io/badge/agents-12_(11_specialists_%2B_orchestrator)-1d4ed8?style=flat-square" alt="12 Agents" />
     <img src="https://img.shields.io/badge/verify--release-fail--closed_default-16a34a?style=flat-square" alt="Fail-closed release verifier" />
     <img src="https://img.shields.io/badge/python-3.11%2B_(data_ai_kernel)-f59e0b?style=flat-square" alt="Python 3.11+" />
   </p>
@@ -29,8 +29,8 @@ flowchart TD
     U["User: /orion  &lt;objective&gt;"] --> M["skills/orion/SKILL.md<br/>(UUC · Gates · Mandatory Routing Lock)"]
     M --> H["PreToolUse Guard Hooks<br/>(secrets · allowlist · destructive Git)"]
     M --> P["14 Lean Process Skills<br/>(plan-and-execute · agent-dispatch · code-review-cycle · git-workflow · ...)"]
-    M --> D["12 Domain, Ops &amp; Security Playbooks<br/>(AI/RAG/ADK/MCP/LLM-Cost/400-Triage · DS · ML · BA/SQL/Memo/PPTX · DE/DQ · Cloud Run · Security)"]
-    M --> A["11 Agents (10 Specialists + Orchestrator)<br/>(business-analyst · data-scientist · ml-engineer · ai-engineer · data-engineer · platform-engineer · software-engineer · research-analyst · quality-reviewer · git-release-manager · orion-orchestrator)"]
+    M --> D["17 Domain, Ops &amp; Security Playbooks<br/>(Solution Arch/OSB/ADR · AI/RAG/ADK/MCP · DS · ML · BA/SQL/Memo/PPTX · DE/DQ · Cloud Run · Diagrams · Security)"]
+    M --> A["12 Agents (11 Specialists + Orchestrator)<br/>(business-analyst · solution-architect · data-scientist · ml-engineer · ai-engineer · data-engineer · platform-engineer · software-engineer · research-analyst · quality-reviewer · git-release-manager · orion-orchestrator)"]
     D --> K["Unified 'data ai' Kernel (.venv)<br/>+ Tesseract OCR + Graphify CLI/MCP"]
 ```
 
@@ -85,10 +85,10 @@ bash ./setup.sh --scope global --target claude,antigravity --clean-legacy --inst
 
 | Tool | Support | How It Loads ORION |
 |---|---|---|
-| **Claude Code CLI / IDE** | **Full native** | 28 skills in `.claude/skills/`, 11 agents in `.claude/agents/`, `PreToolUse` hooks in `settings.json`, plus `CLAUDE.md` bootstrap |
-| **Antigravity** | **Native plugin** | `-Target antigravity` builds a toggleable plugin (`integrations/antigravity/build_plugin.py`) at `~/.gemini/config/plugins/orion/` (global) or `<project>/.agents/plugins/orion/` (project) with 28 skills, 11 adapted subagents, `rules/AGENTS.md`, and `PreToolUse` `hooks.json` |
-| **Gemini CLI** | Skills + `GEMINI.md` | `-Target gemini` copies 28 skills to `~/.gemini/skills/` (or `<project>/.gemini/skills/`) and creates `GEMINI.md` if absent |
-| **Codex CLI** | Skills + `AGENTS.md` | `-Target codex` copies 28 skills to `~/.codex/skills/` (or `<project>/.codex/skills/`) and creates `AGENTS.md` if absent |
+| **Claude Code CLI / IDE** | **Full native** | 32 skills in `.claude/skills/`, 12 agents in `.claude/agents/`, `PreToolUse` hooks in `settings.json`, plus `CLAUDE.md` bootstrap |
+| **Antigravity** | **Native plugin** | `-Target antigravity` builds a toggleable plugin (`integrations/antigravity/build_plugin.py`) at `~/.gemini/config/plugins/orion/` (global) or `<project>/.agents/plugins/orion/` (project) with 32 skills, 12 adapted subagents, `rules/AGENTS.md`, and `PreToolUse` `hooks.json` |
+| **Gemini CLI** | Skills + `GEMINI.md` | `-Target gemini` copies 32 skills to `~/.gemini/skills/` (or `<project>/.gemini/skills/`) and creates `GEMINI.md` if absent |
+| **Codex CLI** | Skills + `AGENTS.md` | `-Target codex` copies 32 skills to `~/.codex/skills/` (or `<project>/.codex/skills/`) and creates `AGENTS.md` if absent |
 | **Cursor** | Bootstrap rule | `-Target cursor` writes `.cursor/rules/orion.mdc` pointing to ORION skills, agents, and mandatory routing lock |
 
 > **Keeping `/orion` Active (Never Bare Default Model):**
@@ -115,11 +115,12 @@ claude mcp add --scope user graphify -- "<PATH_TO>/graphify-mcp.exe"
 
 ## Verified Inventory & Roster
 
-### 11 Agents (`agents/` — 10 Specialists + Orchestrator)
+### 12 Agents (`agents/` — 11 Specialists + Orchestrator)
 | Agent | Tool Boundary | Focus & Playbooks |
 |---|---|---|
 | `orion-orchestrator` | Full (spawns subagents; no `tools:` allowlist by design) | UUC, gates, routing lock, integration, final delivery |
 | `business-analyst` | `Read, Grep, Glob, Bash, Write, Edit` | KPI tree, SQL cohort/funnel/RFM, ROI, exec memos, BRD/PRD/BI, decks (`presentation-drafting`), **+ PDF/DOCX/PPTX/OCR** |
+| `solution-architect` | `Read, Write, Edit, Grep, Glob, Bash` | End-to-end architecture, NFRs, patterns, tech trade-offs, **ORION Solution Blueprint (OSB)**, ADRs, diagram JSON IR, specialist handoffs |
 | `data-scientist` | `Read, Grep, Glob, Bash, Write, Edit` | EDA, leakage checks, A/B power/SRM, causal DAG/estimand, uncertainty |
 | `ml-engineer` | `Read, Grep, Glob, Bash, Write, Edit` | Leakage-safe training, baseline-first, model cards, drift, rollback |
 | `ai-engineer` | `Read, Grep, Glob, Bash, Write, Edit` | Prompting, RAG/eval, agents, LangGraph, **Google ADK**, MCP Builder, LLM cost efficiency, 400 error triage |
@@ -130,12 +131,12 @@ claude mcp add --scope user graphify -- "<PATH_TO>/graphify-mcp.exe"
 | `quality-reviewer` | `Read, Grep, Glob, Bash` *(contract read-only)* | Independent diff, acceptance criteria, and security review |
 | `git-release-manager` | `Read, Grep, Glob, Bash` *(contract Git-only)* | Preflight, fetch, fast-forward sync, scoped commit, push |
 
-All 11 agents are **model-agnostic** (they inherit whichever model is active in your runtime/session) and enforce the **10-field canonical Task-Packet Gate** (byte-identical across all files), **9-element `Agent report`**, **`Credentials`**, **`Denied commands` (anti-wrapper / fail-fast)**, and **`Untrusted content`** clauses. *Note:* tool-name allowlists are enforced by the runtime; action-level restrictions (e.g., "read-only Bash") are contractual.
+All 12 agents are **model-agnostic** (they inherit whichever model is active in your runtime/session) and enforce the **10-field canonical Task-Packet Gate** (byte-identical across all files), **9-element `Agent report`**, **`Credentials`**, **`Denied commands` (anti-wrapper / fail-fast)**, and **`Untrusted content`** clauses. *Note:* tool-name allowlists are enforced by the runtime; action-level restrictions (e.g., "read-only Bash") are contractual.
 
-### 28 Skills (`skills/`)
+### 32 Skills (`skills/`)
 - **Master (1):** `orion`
 - **Lean Process Skills (14):** `karpathy-engineering-principles`, `plan-and-execute`, `agent-dispatch`, `code-review-cycle`, `git-workflow`, `context-and-token-budget`, `graphify-project-mapping`, `project-document-intelligence`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `writing-skills`, `claude-code-auth`, `agent-workflow-diagnostics`
-- **Domain, Ops & Security Playbooks (13):** `ai-rag-and-eval`, `ai-agent-and-mcp` *(+ `ai-agent-and-mcp/references/google-adk.md`)*, `llm-request-efficiency`, `claude-api-error-triage`, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting`, `de-pipeline-and-dq`, `cloud-deploy-and-release`, `architecture-diagrams`, `security-review`
+- **Domain, Ops & Security Playbooks (17):** `solution-architecture`, `blueprint-design-and-specification`, `architecture-decision-records`, `architecture-quality-review`, `ai-rag-and-eval`, `ai-agent-and-mcp` *(+ `ai-agent-and-mcp/references/google-adk.md`)*, `llm-request-efficiency`, `claude-api-error-triage`, `ds-eda-and-statistics`, `ml-experiment-lifecycle`, `ba-kpi-and-sql-analytics`, `ba-storytelling-and-specs`, `presentation-drafting`, `de-pipeline-and-dq`, `cloud-deploy-and-release`, `architecture-diagrams`, `security-review`
 
 ---
 
@@ -155,7 +156,7 @@ python -B ~/.claude/skills/orion/scripts/verify-release.py --installed-copy
 | Structural self-check (`orion-selfcheck.py`) | Run via `verify-release.py` (includes `agents.gate_block_uniform`, `agents.no_hardcoded_stale_version`, and `PARTIAL` artifact checks) |
 | Repo-root tests (`tests/`) | Guards (E-01/E-03/E-04/E-05/E-06), Antigravity parity, fail-closed release gate (E-02/E-07), `task_checkpoint`, `task_continuity`, `triage_400`, `verify_deck`, SHA-256 manifests |
 | `SKILL.md` budget | Checked automatically against 16,384-byte limit (~4,096 est. tokens) |
-| Behavioural scenarios (`57` H3 in `behavioral-test-plan.md`) | **12 `VERIFIED` · 18 `PARTIAL` · 0 `FAIL` · 2 `INVALID` · 25 `NOT RUN`** (`eval-logs/A..O.json`, `CT-01..05.json`, `NNL-01..03.json`; Part F4–F12 deferred) |
+| Behavioural scenarios (`67` H3 in `behavioral-test-plan.md`) | **12 `VERIFIED` · 18 `PARTIAL` · 0 `FAIL` · 2 `INVALID` · 35 `NOT RUN`** (`eval-logs/A..O.json`, `CT-01..05.json`, `NNL-01..03.json`; Part F4–F12 deferred; `SA-01..SA-10` added as `NOT RUN`) |
 | Vector / semantic index & persistent memory | **`NOT PROVISIONED`** (design-only in `hybrid-knowledge-engine.md`) |
 
 See [`skills/orion/references/roadmap.md`](skills/orion/references/roadmap.md) and [`skills/orion/references/behavioral-test-plan.md`](skills/orion/references/behavioral-test-plan.md) for full evidence.
@@ -167,11 +168,11 @@ See [`skills/orion/references/roadmap.md`](skills/orion/references/roadmap.md) a
 ```text
 orion-assistant/
 ├── assets/orion-banner.jpg          # Branding banner
-├── agents/                          # 11 agent definitions (10 specialists + orchestrator)
+├── agents/                          # 12 agent definitions (11 specialists + orchestrator)
 ├── docs/add-ons.md                  # Optional add-ons, CLI helpers, and Task Continuity guide
 ├── eval-logs/                       # Dated behavioural evidence logs (A..O, CT-01..05, NNL-01..03)
 ├── integrations/antigravity/        # Antigravity plugin builder, rules, and parity guard
-├── skills/                          # Master 'orion' + 14 process + 12 domain/ops/security skills
+├── skills/                          # Master 'orion' + 14 process + 17 domain/ops/security skills
 │   └── orion/scripts/
 │       ├── orion-selfcheck.py       # Structural & security-clause validator
 │       ├── verify-release.py        # Fail-closed release verifier (+ --installed-copy)

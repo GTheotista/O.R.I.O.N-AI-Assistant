@@ -2,7 +2,7 @@
 """Deterministic typed JSON IR -> self-contained interactive HTML/SVG diagram compiler.
 
 Pure Python stdlib (zero network, zero CDN, zero external dependencies).
-Supports: architecture, etl_flow, rag_agent_flow, erd, sequence, state.
+Supports: architecture, c4_context, c4_container, c4_component, deployment, integration, data_flow, trust_boundary, etl_flow, rag_agent_flow, erd, sequence, state.
 All user-supplied text is HTML-escaped to prevent injection/XSS.
 """
 
@@ -14,7 +14,21 @@ import json
 import sys
 from pathlib import Path
 
-ALLOWED_TYPES = ("architecture", "etl_flow", "rag_agent_flow", "erd", "sequence", "state")
+ALLOWED_TYPES = (
+    "architecture",
+    "c4_context",
+    "c4_container",
+    "c4_component",
+    "deployment",
+    "integration",
+    "data_flow",
+    "trust_boundary",
+    "etl_flow",
+    "rag_agent_flow",
+    "erd",
+    "sequence",
+    "state",
+)
 ALLOWED_KINDS = ("source", "store", "service", "model", "agent", "gate", "client", "external", "entity", "state")
 
 KIND_COLORS = {

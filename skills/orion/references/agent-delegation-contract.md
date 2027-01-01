@@ -8,7 +8,7 @@ Delegate when the task benefits from genuine expertise, isolated context, indepe
 
 Before naming an owner, resolve which scope the agent comes from:
 
-- **Global agents** (`~/.claude/agents/`) — the ten ORION specialist roles (`business-analyst`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `platform-engineer`, `software-engineer`, `research-analyst`, `quality-reviewer`, `git-release-manager`), plus `orion-orchestrator`. Available in every session. They carry cross-domain *method*, never project-specific knowledge.
+- **Global agents** (`~/.claude/agents/`) — the eleven ORION specialist roles (`business-analyst`, `solution-architect`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `platform-engineer`, `software-engineer`, `research-analyst`, `quality-reviewer`, `git-release-manager`), plus `orion-orchestrator`. Available in every session. They carry cross-domain *method*, never project-specific knowledge.
 - **Project agents** (`<project>/.claude/agents/`) — available only inside that repository. They override a global agent of the same `name` for that project.
 
 Rules:

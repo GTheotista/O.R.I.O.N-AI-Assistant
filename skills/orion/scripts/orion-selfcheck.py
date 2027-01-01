@@ -29,21 +29,24 @@ ORION_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = Path(os.environ.get("ORION_SKILLS_DIR", ORION_ROOT.parent)).resolve()
 AGENTS_DIR = Path(os.environ.get("ORION_AGENTS_DIR", SKILLS_DIR.parent / "agents")).resolve()
 
-EXPECTED_SKILLS = 28
-EXPECTED_AGENTS = 11
+EXPECTED_SKILLS = 32
+EXPECTED_AGENTS = 12
 EXPECTED_REFERENCES = 32
-EXPECTED_TEMPLATES = 9
+EXPECTED_TEMPLATES = 10
 EXPECTED_COMMAND_CENTER = 4
-EXPECTED_NON_ORION_SKILLS = 27
+EXPECTED_NON_ORION_SKILLS = 31
 
 OWNED_SKILL_NAMES = (
     "agent-dispatch",
     "agent-workflow-diagnostics",
     "ai-agent-and-mcp",
     "ai-rag-and-eval",
+    "architecture-decision-records",
     "architecture-diagrams",
+    "architecture-quality-review",
     "ba-kpi-and-sql-analytics",
     "ba-storytelling-and-specs",
+    "blueprint-design-and-specification",
     "claude-api-error-triage",
     "claude-code-auth",
     "cloud-deploy-and-release",
@@ -61,6 +64,7 @@ OWNED_SKILL_NAMES = (
     "presentation-drafting",
     "project-document-intelligence",
     "security-review",
+    "solution-architecture",
     "systematic-debugging",
     "test-driven-development",
     "verification-before-completion",
@@ -79,6 +83,7 @@ OWNED_AGENT_NAMES = (
     "quality-reviewer",
     "research-analyst",
     "software-engineer",
+    "solution-architect",
 )
 
 CANONICAL_GATE_VALUES = (

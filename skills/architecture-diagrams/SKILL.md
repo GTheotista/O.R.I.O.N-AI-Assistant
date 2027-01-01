@@ -1,11 +1,11 @@
 ---
 name: architecture-diagrams
-description: Use when turning a Data, AI, ML, or Infra architecture, ETL/ELT data flow, RAG/agent workflow, ERD, API sequence, or state lifecycle into a validated, self-contained interactive HTML/SVG diagram from a typed JSON IR.
+description: Use when turning a Data, AI, ML, Cloud, or System architecture (C4 Context/Container/Component, deployment, integration, data flow, trust boundary, ETL/ELT, RAG/agent workflow, ERD, API sequence, or state lifecycle) into a validated, self-contained interactive HTML/SVG diagram from a typed JSON IR.
 ---
 
 # Architecture Diagrams (Typed JSON IR → Interactive HTML/SVG)
 
-Owner agent: `platform-engineer`. Hand off ETL/lineage semantics to `data-engineer`, RAG/agent topology to `ai-engineer`, ML serving topology to `ml-engineer`, and API/service internals to `software-engineer`.
+Owner agent: `platform-engineer` (diagram compiler/rendering). `solution-architect` owns architectural reasoning and diagram JSON IR specifications for C4, deployment, integration, data flow, and trust boundary views. Hand off ETL/lineage semantics to `data-engineer`, RAG/agent topology to `ai-engineer`, ML serving topology to `ml-engineer`, and API/service internals to `software-engineer`.
 
 Selectively adopts Archify's deterministic typed-IR pattern for Data, AI, and Infra documentation — **without** replacing `graphify-project-mapping` (codebase dependency graph queries) or `presentation-drafting` (`.pptx` decks).
 
@@ -41,7 +41,7 @@ Every diagram starts as a validated JSON file (no freehand SVG guessing):
 }
 ```
 
-Allowed `diagram_type` values: `architecture`, `etl_flow`, `rag_agent_flow`, `erd`, `sequence`, `state`.
+Allowed `diagram_type` values: `architecture`, `c4_context`, `c4_container`, `c4_component`, `deployment`, `integration`, `data_flow`, `trust_boundary`, `etl_flow`, `rag_agent_flow`, `erd`, `sequence`, `state`.
 
 ## 3. Procedure
 

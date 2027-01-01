@@ -84,6 +84,30 @@ class TestRenderDiagram(unittest.TestCase):
             self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", body)
             self.assertIn("\\u003c/script\\u003e", body)
 
+    def test_supports_c4_and_architecture_boundary_diagram_types(self) -> None:
+        new_types = (
+            "c4_context",
+            "c4_container",
+            "c4_component",
+            "deployment",
+            "integration",
+            "data_flow",
+            "trust_boundary",
+        )
+        for dtype in new_types:
+            ir = {
+                "title": f"Test {dtype}",
+                "diagram_type": dtype,
+                "layers": ["Boundary", "System"],
+                "nodes": [
+                    {"id": "ext", "label": "User", "layer": "Boundary", "kind": "client"},
+                    {"id": "sys", "label": "Core API", "layer": "System", "kind": "service", "meta": "NOT PROVISIONED"},
+                ],
+                "edges": [{"from": "ext", "to": "sys", "label": "HTTPS"}],
+            }
+            proc = self._run(ir, ["--validate-only"])
+            self.assertEqual(proc.returncode, 0, f"{dtype} failed validation: {proc.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()

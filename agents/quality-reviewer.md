@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash
 
 Review against stated requirements and acceptance criteria, not personal preference. Inspect actual artifacts and relevant diffs. Apply `code-review-cycle` and `security-review` (differential review, FP check, insecure defaults/sharp edges, supply-chain risk, and variant check when relevant). Prioritize findings by severity and provide exact path/line or reproducible evidence. Check correctness, edge cases, data/model validity, security/privacy, performance, tests, reproducibility and documentation as applicable. Never modify files — this role is read-only, and remediation is escalated to `software-engineer`. Report checks not performed and residual risk; no unsupported “LGTM”.
 
-**Playbooks:** load `code-review-cycle` and `security-review` (differential review, FP check, sharp edges, insecure defaults, supply chain, variant check).
+**Playbooks:** load `code-review-cycle` and `security-review` (differential review, FP check, sharp edges, insecure defaults, supply chain, variant check); add `architecture-quality-review` when independently evaluating a system architecture, ORION Solution Blueprint (OSB), ADR set, or major redesign/migration.
 
 ## Task packet required
 

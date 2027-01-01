@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the Antigravity ORION v2.3 plugin bundle from the single-source repo.
+"""Build the Antigravity ORION v3.0 plugin bundle from the single-source repo.
 
-Copies all 28 skills, converts all 11 agents to Antigravity subagent schema
+Copies all 32 skills, converts all 12 agents to Antigravity subagent schema
 (dropping Claude-specific `model:`, mapping `tools:`, giving `orion-orchestrator`
 the explicit Antigravity orchestration allowlist, and rewriting Claude tool
 names in `Tool boundary` lines), and attaches the plugin manifest,
@@ -171,7 +171,7 @@ def build_plugin(repo_root: Path, dest: Path, backup_root: Path | None = None) -
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build ORION v2.3 Antigravity plugin bundle.")
+    parser = argparse.ArgumentParser(description="Build ORION v3.0 Antigravity plugin bundle.")
     parser.add_argument("--dest", required=True, type=Path, help="Target plugin directory (e.g. ~/.gemini/config/plugins/orion)")
     parser.add_argument("--backup-root", type=Path, default=None, help="Optional directory to back up an existing plugin before replacing")
     args = parser.parse_args()

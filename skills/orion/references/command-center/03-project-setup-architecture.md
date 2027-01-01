@@ -33,5 +33,5 @@
 `references/skill-routing-matrix.md` untuk memilih workflow Engineering.
 `references/planning-protocol.md` dan `references/pctf-workflow.md` bila pekerjaan bertahap.
 
-Skills: `/plan-and-execute`, `/git-workflow`, `/verification-before-completion`.
-Agent: `software-engineer`.
+Skills: `/solution-architecture`, `/blueprint-design-and-specification`, `/architecture-decision-records`, `/plan-and-execute`, `/git-workflow`, `/verification-before-completion`.
+Agent: `solution-architect` (architecture & OSB) / `software-engineer` (scaffolding & code).

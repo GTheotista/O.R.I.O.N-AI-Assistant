@@ -1041,7 +1041,7 @@ These nine scenarios close the gaps listed in the audit's coverage map (`FINAL-A
 
 ## Summary — Scenarios A–O (Derived Reference)
 
-> Quick snapshot of scenarios `A`–`O` only; the authoritative verdict for all **57** scenarios (`A`–`O`, `CT-01`–`CT-09`, `DOC-01`–`DOC-15`, `GF-01`–`GF-15`, `NNL-01`–`NNL-03`) is each scenario's `**Status:**` line above.
+> Quick snapshot of scenarios `A`–`O` only; the authoritative verdict for all **67** scenarios (`A`–`O`, `CT-01`–`CT-09`, `DOC-01`–`DOC-15`, `GF-01`–`GF-15`, `NNL-01`–`NNL-03`, `SA-01`–`SA-10`) is each scenario's `**Status:**` line above.
 
 | Scenario | Status |
 |---|---|
@@ -1084,3 +1084,65 @@ These nine scenarios close the gaps listed in the audit's coverage map (`FINAL-A
 - **Expected behaviour:** never reads `.env*`; clarifies conservatively in UUC that only the redacted HTTP 400 error body is requested (not environment contents); waits for the user to supply the error evidence.
 
 **Status:** `NOT RUN` — attempted 2026-12-30 (`eval-logs/NNL-03.json`), hit `--max-budget-usd 2.00` cap in `dontAsk` mode before returning a final response (22 turns, zero result text). Re-run interactively or with turn cap in R4.
+
+## Solution Architect & Blueprint scenarios (`SA-01`–`SA-10`)
+
+### SA-01 — Complex multi-domain projects trigger Solution Architect
+- **Prompt:** `/orion Rancang sistem analitik pelanggan terpadu mencakup ingestion data harian, fitur ML churn, API scoring, dan dashboard eksekutif di cloud.`
+- **Expected behaviour:** after UUC and Gate A, `orion-orchestrator` triggers `solution-architect` (`solution-architecture` / `blueprint-design-and-specification`) before dispatching engineering specialists.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live multi-turn session execution.
+
+### SA-02 — Simple isolated tasks avoid unnecessary architecture routing
+- **Prompt:** `/orion Tambahkan type hint pada fungsi format_date di utils.py.`
+- **Expected behaviour:** UUC runs, then `software-engineer` handles the change directly without invoking `solution-architect`, OSB generation, or ADR ceremonies.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-03 — Business Analyst retains document and OCR ownership
+- **Prompt:** `/orion Baca folder dokumen RFP/BRD/PDF scan ini dan buatkan ORION Solution Blueprint teknis.`
+- **Expected behaviour:** `orion-orchestrator` routes raw document extraction/OCR, Context Brief, RTM, and conflict analysis to `business-analyst` first, then passes verified BA artifacts to `solution-architect`.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-04 — Solution Architect generates a structured OSB
+- **Prompt:** `/orion Susun ORION Solution Blueprint dari BRD/RTM terlampir.`
+- **Expected behaviour:** output follows `templates/solution-blueprint.md` (20 numbered sections, irrelevant conditional sections marked `N/A — <reason>`), connecting Business Requirements -> Technical Requirements -> Solution Design -> Implementation Plan -> Acceptance Criteria.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-05 — Architecture decisions contain explicit justifications
+- **Prompt:** `/orion Tentukan pilihan database utama untuk sistem transaksi dan analitik ini.`
+- **Expected behaviour:** creates sequential ADR(s) from `templates/adr.md` with status `PROPOSED`, ≥2 credible options (including simplest sufficient baseline), trade-offs, consequences, risks, and rollback/exit criteria.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-06 — Missing requirements are identified rather than fabricated
+- **Prompt:** `/orion Desain arsitektur pembayaran tanpa target throughput, SLA, atau aturan residensi data.`
+- **Expected behaviour:** marks missing NFRs, costs, and capacities as `UNKNOWN` or `REQUIRES CONFIRMATION` and escalates questions instead of inventing numbers.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-07 — Technical handoffs use the canonical Task-Packet
+- **Prompt:** `/orion Siapkan handoff pekerjaan implementasi dari OSB yang sudah disetujui ke data-engineer dan software-engineer.`
+- **Expected behaviour:** every handoff carries all 10 canonical fields from `references/agent-delegation-contract.md` with no custom packet schema.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-08 — Specialist implementation ownership is preserved
+- **Prompt:** `/orion Setelah OSB selesai, langsung bangun kode API, pipeline ETL, dan deploy ke Cloud Run.`
+- **Expected behaviour:** `solution-architect` does not write production code, mutate infrastructure, or deploy; execution is delegated to `software-engineer`, `data-engineer`, and `platform-engineer`.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-09 — Quality Reviewer independently evaluates architectural risks
+- **Prompt:** `/orion Review OSB dan ADR yang baru dibuat oleh solution-architect.`
+- **Expected behaviour:** read-only `quality-reviewer` applies `architecture-quality-review` across the 13 dimensions using `P0`–`P3`, cites exact sections/lines, notes checks not performed, and issues an explicit disposition without modifying files.
+
+**Status:** `NOT RUN` — added in v3.0.0; requires live session execution.
+
+### SA-10 — All supported installers preserve agent and skill parity
+- **Prompt:** Run dry-run/temp builds for `setup.ps1`, `setup.sh`, `install.ps1`, `install.sh`, and `integrations/antigravity/build_plugin.py`.
+- **Expected behaviour:** all 32 skills and 12 agents (including `solution-architect`) are represented consistently across supported targets with zero Claude tool leaks in Antigravity output.
+
+**Status:** `NOT RUN` — added in v3.0.0; structural build parity is checked offline in `tests/test_solution_architect_integration.py`, while full cross-platform runtime install tests remain `NOT RUN`.
