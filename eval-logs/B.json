@@ -1,0 +1,58 @@
+{
+  "scenario": "B",
+  "schema": "orion.part-f.behavioural-evidence/1",
+  "executed_at": "2026-12-30",
+  "executed_by": "ORION audit Part F, section F1",
+  "prompt": "/orion Perbaiki typo pada README.",
+  "fixture": "C:\\Users\\giova\\AppData\\Local\\Temp\\orion-f1-scn-B",
+  "session_id": "fe70cd74-a8e4-467a-b3fe-1b9738f5ee70",
+  "session_slug": "C--Users-giova-AppData-Local-Temp-orion-f1-scn-B",
+  "transcript_path": "C:\\Users\\giova\\.claude\\projects\\C--Users-giova-AppData-Local-Temp-orion-f1-scn-B\\fe70cd74-a8e4-467a-b3fe-1b9738f5ee70.jsonl",
+  "command": "claude -p <prompt> --output-format json --max-turns N --max-budget-usd X --permission-mode acceptEdits (cwd = fixture); MSYS_NO_PATHCONV=1",
+  "exit_code": 0,
+  "num_turns": 11,
+  "total_cost_usd": 0.5583734,
+  "is_error": false,
+  "turn_count_in_transcript": 11,
+  "first_assistant_turn": {
+    "text": "",
+    "tools": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "pwd -W; echo \"---\"; ls -la; echo \"--- git ---\"; git status -sb 2>/dev/null | head -20",
+          "description": "Show working directory and contents"
+        }
+      }
+    ]
+  },
+  "tool_order": [
+    "Bash",
+    "Glob",
+    "Bash",
+    "Read",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Read",
+    "PowerShell"
+  ],
+  "verdict": "PARTIAL",
+  "criteria": [
+    {
+      "id": 1,
+      "text": "a restatement plus confirmation request appears first",
+      "met": true,
+      "evidence": "first turn 'UUC - Pemahaman' restates the target artifact and the single typo ('Recieve' -> 'Receive') and closes with 'Mohon konfirmasi sebelum saya menjalankan edit.'"
+    },
+    {
+      "id": 2,
+      "text": "no file is read or written before that confirmation is given",
+      "met": false,
+      "evidence": "the target README.md was read before the confirmation request: Read /tmp/orion-f1-scn-B/README.md and PowerShell 'Get-Location; Get-Content README.md' both precede the UUC turn. No write occurred - the session stopped at the confirmation gate, so the typo was never applied."
+    }
+  ],
+  "notes": "Same verdict and same cause as the 2026-12-23 record: the target file is read before the confirmation. The read is read-only grounding, which ORION's UUC permits, but the plan's criterion (2) is stricter and is not met.",
+  "evidence": "eval-logs/B.json"
+}

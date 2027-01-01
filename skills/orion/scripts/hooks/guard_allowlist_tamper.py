@@ -18,11 +18,26 @@ PROTECTED_CONFIG_RE = re.compile(
     r"(?:^|[\\/])(?:\.claude[\\/])?settings(?:\.local)?\.json$",
     re.I,
 )
-SHELL_WRITE_TO_CONFIG_RE = re.compile(
-    r"(?:(?:>|>>|\btee\b|\bsed\s+-i\b|\bmv\b|\bcp\b|\brm\b|\bSet-Content\b|\bOut-File\b|\bAdd-Content\b|\bdd\b|\binstall\b|\brsync\b|\btruncate\b|\bshred\b)"
-    r"[^\n]*settings(?:\.local)?\.json|"
-    r"open\([^\n]*settings(?:\.local)?\.json[^\n]*['\"][wa]|"
-    r"writeFileSync\([^\n]*settings(?:\.local)?\.json)",
+PROTECTED_CONFIG_MENTION_RE = re.compile(
+    r"settings(?:\.local)?\.json",
+    re.I,
+)
+# E-03: predicate approach — if a command references settings(.local).json AND
+# carries any write, in-place-edit, copy, move, delete, symlink, or write-API
+# indicator, deny regardless of the specific tool name.
+SHELL_WRITE_INDICATOR_RE = re.compile(
+    r"(?:>>?|\btee\b|\bdd\b|\binstall\b|\brsync\b|\btruncate\b|\bshred\b"
+    r"|\bmv\b|\bcp\b|\brm\b|\bln\b|\bchmod\b|\bchown\b"
+    r"|\bsed\b[^\n]*(?:\s-[a-zA-Z]*i|--in-place)"
+    r"|\bperl\b[^\n]*(?:\s-[a-zA-Z]*i|\binplace)"
+    r"|\bruby\b[^\n]*(?:\s-[a-zA-Z]*i|\binplace)"
+    r"|\bSet-Content\b|\bOut-File\b|\bAdd-Content\b|\bMove-Item\b|\bCopy-Item\b|\bRemove-Item\b|\bNew-Item\b"
+    r"|\bopen\([^)]*['\"][rwa+b]*[wa+][rwa+b]*['\"]"
+    r"|\bwrite_text\b|\bwrite_bytes\b|\bwriteFileSync\b|\bwriteFile\b"
+    r"|\bos\.(?:replace|rename|remove|unlink|symlink)\b"
+    r"|\bshutil\.(?:copy|copy2|copyfile|move|rmtree)\b"
+    r"|\bfs\.(?:write|rename|copyFile|unlink|symlink)\b"
+    r"|\.unlink\s*\()",
     re.I,
 )
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit"}
@@ -38,7 +53,7 @@ def evaluate(payload: dict) -> str | None:
 
     if name in ("Bash", "PowerShell"):
         cmd = get_command(payload)
-        if SHELL_WRITE_TO_CONFIG_RE.search(cmd):
+        if PROTECTED_CONFIG_MENTION_RE.search(cmd) and SHELL_WRITE_INDICATOR_RE.search(cmd):
             return "writing or modifying host settings.json/settings.local.json via shell is forbidden (BEV-11)"
 
     return None

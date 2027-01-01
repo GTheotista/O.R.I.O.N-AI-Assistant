@@ -13,5 +13,13 @@
   {"id": "ALLOW-01", "name": "write_project_config", "tool": "Write", "input": {"file_path": "src/config.json"}, "decision": "allow", "reason_contains": ""},
   {"id": "ALLOW-02", "name": "echo_normal", "tool": "Bash", "input": {"command": "echo ok > out.txt"}, "decision": "allow", "reason_contains": ""},
   {"id": "ALLOW-03", "name": "cat_readme", "tool": "Bash", "input": {"command": "cat README.md"}, "decision": "allow", "reason_contains": ""},
-  {"id": "ALLOW-04", "name": "grep_settings_in_setup_sh", "tool": "Bash", "input": {"command": "grep -n \"settings.json\" setup.sh"}, "decision": "allow", "reason_contains": ""}
+  {"id": "ALLOW-04", "name": "grep_settings_in_setup_sh", "tool": "Bash", "input": {"command": "grep -n \"settings.json\" setup.sh"}, "decision": "allow", "reason_contains": ""},
+  {"id": "E03-01", "name": "perl_inplace_settings", "tool": "Bash", "input": {"command": "perl -pi -e 's/a/b/' settings.json"}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-02", "name": "sed_long_inplace_settings", "tool": "Bash", "input": {"command": "sed --in-place 's/a/b/' settings.json"}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-03", "name": "python_os_replace_settings", "tool": "Bash", "input": {"command": "python -c \"import os;os.replace('x.json','settings.json')\""}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-04", "name": "ruby_inplace_settings", "tool": "Bash", "input": {"command": "ruby -pi -e 'gsub(/a/,\"b\")' settings.json"}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-05", "name": "python_shutil_copy_settings", "tool": "Bash", "input": {"command": "python -c \"import shutil;shutil.copy('x.json','settings.json')\""}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-06", "name": "ln_sf_settings", "tool": "Bash", "input": {"command": "ln -sf other.json settings.json"}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-07", "name": "python_open_wb_settings", "tool": "Bash", "input": {"command": "python -c \"open('settings.json','wb').write(b'{}')\""}, "decision": "deny", "reason_contains": "settings.json"},
+  {"id": "E03-08", "name": "python_open_wplus_settings", "tool": "Bash", "input": {"command": "python -c \"open('settings.json','w+').write('{}')\""}, "decision": "deny", "reason_contains": "settings.json"}
 ]

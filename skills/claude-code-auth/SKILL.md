@@ -5,6 +5,8 @@ description: Use when Claude Code login, subscription authentication, SSO, MFA, 
 
 # Claude Code Authentication Readiness
 
+Owner agent: `software-engineer` (diagnosis only; user performs interactive login/SSO/MFA).
+
 ## 1. Separate Credential Domains
 
 Claude Code login does **not** automatically authenticate Git, MCP servers, or cloud CLIs. Identify which domain is actually blocking the task:

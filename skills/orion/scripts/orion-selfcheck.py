@@ -918,18 +918,19 @@ def check_behavioural_plan() -> None:
             continue
         tick = re.search(r"`([^`]+)`", sm.group(1))
         status = tick.group(1).strip() if tick else sm.group(1).strip()
-        if status != "VERIFIED":
+        if status not in ("VERIFIED", "PARTIAL"):
             continue
         line = sm.group(1)
-        if not DATE_RE.search(line):
-            unbacked.append(f"{m.group(1)} (VERIFIED without a date)")
-        elif not EVIDENCE_REF_RE.search(line):
-            unbacked.append(f"{m.group(1)} (VERIFIED without a verifiable evidence reference)")
+        if status == "VERIFIED":
+            if not DATE_RE.search(line):
+                unbacked.append(f"{m.group(1)} (VERIFIED without a date)")
+            elif not EVIDENCE_REF_RE.search(line):
+                unbacked.append(f"{m.group(1)} (VERIFIED without a verifiable evidence reference)")
         arts = ARTIFACT_PATH_RE.findall(line)
         for art in arts:
             if not (REPO_ROOT / art).is_file():
-                missing_artifacts.append(f"{m.group(1)} -> {art} missing on disk")
-        if not arts:
+                missing_artifacts.append(f"{m.group(1)} ({status}) -> {art} missing on disk")
+        if status == "VERIFIED" and not arts:
             missing_artifacts.append(f"{m.group(1)} -> no in-repo evidence artifact path")
     record(
         "behavioural.verified_requires_evidence",
@@ -1102,6 +1103,33 @@ def check_agents() -> None:
             if packet_bad
             else f"every agent enumerates all {len(fields)} canonical fields and replies BLOCKED naming the missing fields",
         )
+
+    # D-05: verify the core task-packet gate paragraph is byte-identical across all agent files.
+    gate_blocks: dict[str, str] = {}
+    for f in sorted(AGENTS_DIR.glob("*.md")):
+        sec = md_section(f.read_text(encoding="utf-8"), "## Task packet required").strip()
+        idx = sec.find("Before starting, confirm")
+        core = sec[idx:].strip() if idx != -1 else sec
+        gate_blocks[f.name] = core
+    unique_gates = set(gate_blocks.values())
+    record(
+        "agents.gate_block_uniform",
+        len(unique_gates) == 1,
+        f"task-packet gate block drifted across agents ({len(unique_gates)} distinct variants)"
+        if len(unique_gates) != 1
+        else f"core task-packet gate block is byte-identical across all {len(gate_blocks)} agent files",
+    )
+
+    # D-03 / K1: orchestrator must not hardcode a stale product release version.
+    orch_text = (AGENTS_DIR / "orion-orchestrator.md").read_text(encoding="utf-8") if (AGENTS_DIR / "orion-orchestrator.md").is_file() else ""
+    stale_ver = re.search(r"product release\s+v\d+\.\d+\.\d+", orch_text, re.I)
+    record(
+        "agents.no_hardcoded_stale_version",
+        stale_ver is None,
+        f"orion-orchestrator.md hardcodes '{stale_ver.group(0)}' instead of deferring to SKILL.md"
+        if stale_ver
+        else "orion-orchestrator.md defers product release version to SKILL.md",
+    )
 
     cred_bad = []
     for f in sorted(AGENTS_DIR.glob("*.md")):

@@ -5,6 +5,8 @@ description: Use when writing, reviewing, or refactoring code to surface assumpt
 
 # Engineering Principles (Karpathy Guidelines — ORION Edition)
 
+Owner agent: `software-engineer` (default quality filter across all roles).
+
 Default quality filter scaled to task size, adapted from Andrej Karpathy's observations on common LLM coding pitfalls. **Tradeoff:** bias toward caution over speed; for trivial tasks, use judgment.
 
 ## 1. Think Before Coding

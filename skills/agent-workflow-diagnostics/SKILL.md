@@ -5,6 +5,8 @@ description: Use when ORION or a subagent repeats work, ignores a plan, chooses 
 
 # Agent Workflow Diagnostics
 
+Owner agent: `orion-orchestrator` (read-only evidence check; delegate code fixes to `software-engineer`).
+
 Diagnose using observable evidence (transcripts, diffs, tool logs, exit codes) — never assumptions about hidden model state.
 
 ## 1. Diagnostic Procedure

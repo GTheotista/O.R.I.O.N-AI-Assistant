@@ -1,4 +1,4 @@
-# ORION v2.1 — Add-On & CLI Usage Guide (`readme-add-on.md`)
+# ORION v2.2 — Add-On & CLI Usage Guide (`readme-add-on.md`)
 
 Panduan ringkas cara menggunakan **installer multi-target**, **skrip helper/CLI**, **hook opt-in**, dan **add-on eksternal opsional** pada repositori `orion-assistant`. Semua perintah diasumsikan dijalankan dari root repositori kecuali disebutkan lain.
 

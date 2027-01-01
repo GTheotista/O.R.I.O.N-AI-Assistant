@@ -38,13 +38,13 @@ Owner agent: `<agent>`. Hand off <adjacent work> to `<other-agent>`.
 
 - Create pressure scenarios covering normal, ambiguous, edge, adversarial (prompt injection / secret access), and non-applicable cases.
 - Verify the agent invokes the skill when appropriate and avoids it when inappropriate.
-- For ORION installations, run `python -B skills/orion/scripts/orion-selfcheck.py` (must exit `0`) and confirm `SKILL.md`, `references/skill-routing-matrix.md`, `README.md`, and `EXPECTED_SKILLS` stay synchronized.
+- For ORION installations, run `python -B scripts/orion-selfcheck.py` from the ORION skill root (e.g., `~/.claude/skills/orion/` or `skills/orion/` in the source repo; must exit `0`) and confirm `SKILL.md`, `references/skill-routing-matrix.md`, `README.md`, and `EXPECTED_SKILLS` stay synchronized.
 - Scan for secrets, personal paths (`C:\Users\...`, `/Users/...`), stray non-requested scripts (CJK, Hangul, Kana, Cyrillic, Arabic, replacement chars), and broken links.
 - Never install packages or alter host `settings.json` to make a skill test pass; fail fast as `BLOCKED` on host denials.
 
 ## Release
 
-Version changes, summarize behavior changes in `references/roadmap.md`, preserve provenance, regenerate and commit the pinned manifests (`python -B skills/orion/scripts/verify-release.py --write-hooks-manifest --write-distribution-manifest`), and update inventory. Never claim behavioral compliance is proven until real runtime scenarios pass.
+Version changes, summarize behavior changes in `references/roadmap.md`, preserve provenance, regenerate and commit the pinned manifests from the source repo root (`python -B skills/orion/scripts/verify-release.py --write-hooks-manifest --write-distribution-manifest`), and update inventory. Never claim behavioral compliance is proven until real runtime scenarios pass.
 
 ## Anti-Patterns
 

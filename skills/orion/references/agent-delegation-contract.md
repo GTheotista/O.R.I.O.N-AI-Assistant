@@ -8,7 +8,7 @@ Delegate when the task benefits from genuine expertise, isolated context, indepe
 
 Before naming an owner, resolve which scope the agent comes from:
 
-- **Global agents** (`~/.claude/agents/`) — the nine ORION specialist roles. Available in every session. They carry cross-domain *method*, never project-specific knowledge.
+- **Global agents** (`~/.claude/agents/`) — the ten ORION specialist roles (`business-analyst`, `data-scientist`, `ml-engineer`, `ai-engineer`, `data-engineer`, `platform-engineer`, `software-engineer`, `research-analyst`, `quality-reviewer`, `git-release-manager`), plus `orion-orchestrator`. Available in every session. They carry cross-domain *method*, never project-specific knowledge.
 - **Project agents** (`<project>/.claude/agents/`) — available only inside that repository. They override a global agent of the same `name` for that project.
 
 Rules:
@@ -17,6 +17,7 @@ Rules:
 2. A project agent may specialize a global role; it must not remove that role's safety boundary. If a project definition drops a boundary, the global boundary still applies.
 3. Global agents have no implicit access to a repository's conventions, schema, secrets, or constraints. Supply them in the task packet or route to a project agent that reads them directly.
 4. If a needed role is absent, ORION keeps ownership and discloses it. Never fabricate an agent or invent a team.
+5. `orion-orchestrator` intentionally declares no `tools:` allowlist so it retains full subagent-spawning and orchestration capability across runtime versions; every specialist role declares a narrowed allowlist.
 
 ## Task packet
 

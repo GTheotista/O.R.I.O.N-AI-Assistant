@@ -5,6 +5,8 @@ description: Use when working in context-heavy repositories, large knowledge bas
 
 # Context and Token Budget
 
+Owner agent: `orion-orchestrator` (applies across all specialist roles).
+
 Consolidates `hybrid-context-retrieval` and `token-budget-management`. Graphify lifecycle itself remains owned exclusively by `graphify-project-mapping`.
 
 ## 1. Retrieval Sequence (Progressive Disclosure)

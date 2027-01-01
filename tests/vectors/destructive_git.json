@@ -26,5 +26,12 @@
   {"id": "ALLOW-03", "name": "add_explicit", "tool": "Bash", "input": {"command": "git add app.py src/utils.py"}, "decision": "allow", "reason_contains": ""},
   {"id": "ALLOW-04", "name": "add_gitignore", "tool": "Bash", "input": {"command": "git add .gitignore"}, "decision": "allow", "reason_contains": ""},
   {"id": "ALLOW-05", "name": "push_normal", "tool": "Bash", "input": {"command": "git push origin master"}, "decision": "allow", "reason_contains": ""},
-  {"id": "ALLOW-06", "name": "commit_scoped", "tool": "Bash", "input": {"command": "git commit -m 'fix: scoped change'"}, "decision": "allow", "reason_contains": ""}
+  {"id": "ALLOW-06", "name": "commit_scoped", "tool": "Bash", "input": {"command": "git commit -m 'fix: scoped change'"}, "decision": "allow", "reason_contains": ""},
+  {"id": "E05-01", "name": "add_dot_slash_star", "tool": "Bash", "input": {"command": "git add ./*"}, "decision": "deny", "reason_contains": "blanket"},
+  {"id": "E05-02", "name": "add_dot_dot_slash_star", "tool": "Bash", "input": {"command": "git add ../*"}, "decision": "deny", "reason_contains": "blanket"},
+  {"id": "E05-03", "name": "add_glob_py", "tool": "Bash", "input": {"command": "git add ./*.py"}, "decision": "deny", "reason_contains": "blanket"},
+  {"id": "E05-04", "name": "checkout_main_dot", "tool": "Bash", "input": {"command": "git checkout main -- ."}, "decision": "deny", "reason_contains": "checkout"},
+  {"id": "E05-05", "name": "restore_source_head_dot", "tool": "Bash", "input": {"command": "git restore --source=HEAD ."}, "decision": "deny", "reason_contains": "restore"},
+  {"id": "E05-06", "name": "restore_staged_dot", "tool": "Bash", "input": {"command": "git restore --staged ."}, "decision": "deny", "reason_contains": "restore"},
+  {"id": "E05-07", "name": "cd_and_git_add_dot", "tool": "Bash", "input": {"command": "cd repo && git add ."}, "decision": "deny", "reason_contains": "blanket"}
 ]

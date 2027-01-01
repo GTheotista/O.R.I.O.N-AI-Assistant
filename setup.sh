@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unified ORION v2.1 setup & installer (macOS / Linux / Git Bash).
+# Unified ORION v2.2 setup & installer (macOS / Linux / Git Bash).
 # Creates timestamped backups before modifying existing files. Never touches secrets.
 # Supports interactive target selection when --target is omitted, comma-separated
 # targets (--target claude,gemini), and optional default-OFF --target memora.
@@ -53,7 +53,7 @@ fi
 
 if [[ -z "$TARGET_RAW" ]]; then
   if [[ -t 0 ]]; then
-    echo "Pilih target instalasi ORION v2.1 (pisahkan dengan koma, mis. 1,2):"
+    echo "Pilih target instalasi ORION v2.2 (pisahkan dengan koma, mis. 1,2):"
     echo "  1) claude       — Claude Code (~/.claude/skills + agents)"
     echo "  2) antigravity  — Antigravity plugin (~/.gemini/config/plugins/orion)"
     echo "  3) gemini       — Gemini CLI (~/.gemini/skills + GEMINI.md)"
@@ -121,7 +121,7 @@ LEGACY_SKILLS=(
 )
 
 echo "====================================================="
-echo "  ORION v2.1 Setup - Beyond Data. Beyond Intelligence."
+echo "  ORION v2.2 Setup - Beyond Data. Beyond Intelligence."
 echo "====================================================="
 echo "  RepoRoot     : $REPO_ROOT"
 echo "  Scope        : $SCOPE ($BASE_DIR)"
@@ -137,7 +137,7 @@ echo ""
 
 # 1. Claude Code
 if [[ "$HAS_CLAUDE" -eq 1 ]]; then
-  echo "[1/5] Installing ORION v2.1 into Claude Code ($CLAUDE_DIR)..."
+  echo "[1/5] Installing ORION v2.2 into Claude Code ($CLAUDE_DIR)..."
   args=(--scope "$SCOPE" --source-root "$REPO_ROOT")
   [[ "$SCOPE" == "project" ]] && args+=(--target-dir "$BASE_DIR")
   [[ "$DRY_RUN" -eq 1 ]] && args+=(--dry-run)
@@ -237,7 +237,7 @@ fi
 
 # 2. Portable targets (Cursor / Codex CLI / Gemini CLI / Antigravity plugin)
 read -r -d '' BOOTSTRAP <<'EOF' || true
-# ORION v2.1 — Mandatory Routing Rules
+# ORION v2.2 — Mandatory Routing Rules
 
 When the user invokes `/orion` or works in this repository with ORION active:
 1. Read `skills/orion/SKILL.md` first (global: `~/.claude/skills/orion/SKILL.md`, `~/.gemini/skills/orion/SKILL.md`, or `~/.codex/skills/orion/SKILL.md`).
@@ -271,7 +271,7 @@ if [[ "$HAS_CURSOR" -eq 1 ]]; then
   echo "[2/5] Cursor rule bootstrap -> $RULE_PATH"
   if [[ "$DRY_RUN" -eq 0 ]]; then
     mkdir -p "$(dirname "$RULE_PATH")"
-    printf -- "---\ndescription: ORION v2.1 orchestration, mandatory skill/agent routing, and safety rules\nalwaysApply: false\n---\n\n%s\n" "$BOOTSTRAP" > "$RULE_PATH"
+    printf -- "---\ndescription: ORION v2.2 orchestration, mandatory skill/agent routing, and safety rules\nalwaysApply: false\n---\n\n%s\n" "$BOOTSTRAP" > "$RULE_PATH"
   fi
 fi
 

@@ -11,7 +11,8 @@ Runs four steps:
 
 Usage:
     python -B skills/orion/scripts/verify-release.py
-    python -B skills/orion/scripts/verify-release.py --strict --require-repo-tests
+    python -B skills/orion/scripts/verify-release.py --strict
+    python -B skills/orion/scripts/verify-release.py --installed-copy
     python -B skills/orion/scripts/verify-release.py --write-hooks-manifest
     python -B skills/orion/scripts/verify-release.py --write-distribution-manifest
 """
@@ -116,7 +117,7 @@ def write_distribution_manifest() -> int:
     return 0
 
 
-def verify_manifests(require_repo_tests: bool) -> bool:
+def verify_manifests(fail_on_skip: bool, installed_copy: bool) -> bool:
     print("=== 4/4 Pinned SHA-256 manifests ===")
     ok = True
 
@@ -145,11 +146,39 @@ def verify_manifests(require_repo_tests: bool) -> bool:
             ok = False
         else:
             print(f"Control-plane hooks manifest: PASS ({len(expected)} pinned files match)")
-    elif require_repo_tests:
-        print("-> FAIL (--require-repo-tests: hooks manifest missing)")
+    elif installed_copy and HOOKS_MANIFEST_PKG.is_file():
+        # E-07: in an installed copy (e.g. ~/.claude), verify every installed control-plane
+        # file against scripts/hooks.sha256; source-tree-only paths (integrations/*) are N/A.
+        pkg = parse_manifest(HOOKS_MANIFEST_PKG)
+        checked = 0
+        skipped_src = 0
+        mismatches = 0
+        for rel, exp_hash in pkg.items():
+            target = REPO_ROOT / rel
+            if not target.is_file():
+                if rel.startswith("integrations/"):
+                    skipped_src += 1
+                    continue
+                print(f"{rel}: MISSING")
+                mismatches += 1
+                continue
+            checked += 1
+            act_hash = sha256_file(target)
+            if act_hash != exp_hash:
+                print(f"{rel}: MISMATCH")
+                print(f"    expected sha256:{exp_hash}")
+                print(f"    actual   sha256:{act_hash}")
+                mismatches += 1
+        if mismatches or checked == 0:
+            print(f"-> FAIL (installed-copy hooks manifest: checked={checked}, mismatches={mismatches})")
+            ok = False
+        else:
+            print(f"Control-plane hooks manifest (installed-copy): PASS ({checked} installed files match, {skipped_src} source-tree-only skipped)")
+    elif fail_on_skip:
+        print("-> FAIL (hooks manifest missing — pass --installed-copy or --allow-skipped only for non-source installs)")
         ok = False
     else:
-        print("Control-plane hooks manifest: SKIP (installed copy without repo-root tests/)")
+        print("Control-plane hooks manifest: SKIP (--allow-skipped)")
 
     dist_files = collect_distribution_files()
     actual_dist = {p.relative_to(REPO_ROOT).as_posix(): sha256_file(p) for p in dist_files}
@@ -169,8 +198,8 @@ def verify_manifests(require_repo_tests: bool) -> bool:
             ok = False
         else:
             print(f"Distribution manifest: PASS ({len(expected_dist)} exact files match)")
-    elif require_repo_tests:
-        print("-> FAIL (--require-repo-tests: tests/distribution-files.sha256.expected missing)")
+    elif fail_on_skip:
+        print("-> FAIL (tests/distribution-files.sha256.expected missing — pass --installed-copy or --allow-skipped for non-source installs)")
         ok = False
     else:
         print(f"Distribution manifest: SKIP (inventoried {len(dist_files)} files; no pinned manifest)")
@@ -179,25 +208,38 @@ def verify_manifests(require_repo_tests: bool) -> bool:
     return ok
 
 
-def run_step(title: str, cmd: list[str]) -> bool:
+def run_step(title: str, cmd: list[str], fail_on_zero_tests: bool = False) -> bool:
     print(f"=== {title} ===")
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    proc = subprocess.run(cmd, cwd=str(REPO_ROOT), env=env)
+    proc = subprocess.run(cmd, cwd=str(REPO_ROOT), env=env, capture_output=fail_on_zero_tests, text=fail_on_zero_tests)
+    if fail_on_zero_tests:
+        if proc.stdout:
+            print(proc.stdout, end="")
+        if proc.stderr:
+            print(proc.stderr, end="", file=sys.stderr)
+        combined = f"{proc.stdout or ''}\n{proc.stderr or ''}"
+        if "Ran 0 tests" in combined:
+            print("-> FAIL (0 tests discovered/executed in tests/)\n")
+            return False
     ok = proc.returncode == 0
     print(f"-> {'PASS' if ok else 'FAIL'} (exit {proc.returncode})\n")
     return ok
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify ORION release readiness.")
+    parser = argparse.ArgumentParser(description="Verify ORION release readiness (fail-closed by default).")
     parser.add_argument("--strict", action="store_true", help="Pass --strict to orion-selfcheck.py")
     parser.add_argument("--check-host-paths", action="store_true", help="Pass --check-host-paths to orion-selfcheck.py")
-    parser.add_argument("--require-repo-tests", action="store_true", help="Fail if repo-root tests/ or pinned manifests are absent")
+    parser.add_argument("--require-repo-tests", action="store_true", help="Deprecated alias (now the default fail-closed behavior)")
+    parser.add_argument("--allow-skipped", action="store_true", help="Allow skipped repo-root tests/manifests instead of failing")
+    parser.add_argument("--installed-copy", action="store_true", help="Verify an installed copy (e.g. ~/.claude) without repo-root tests/")
     parser.add_argument("--write-hooks-manifest", action="store_true", help="Regenerate pinned control-plane hooks SHA-256 manifest")
     parser.add_argument("--write-distribution-manifest", action="store_true", help="Regenerate exact distribution file-set SHA-256 manifest")
     parser.add_argument("--write-manifest", type=Path, help="Write ad-hoc SHA-256 manifest to this path")
     args = parser.parse_args()
+
+    fail_on_skip = not (args.allow_skipped or args.installed_copy)
 
     if args.write_hooks_manifest:
         rc = write_hooks_manifest()
@@ -221,12 +263,13 @@ def main() -> int:
         ok_hooks = run_step(
             "2/4 Repo-root guard vectors (outside the distribution)",
             [sys.executable, "-B", "-m", "unittest", "discover", "-s", str(repo_tests), "-p", "test_*.py", "-v"],
+            fail_on_zero_tests=fail_on_skip,
         )
-    elif args.require_repo_tests:
-        print("=== 2/4 Repo-root guard vectors ===\n-> FAIL (--require-repo-tests: repo-root tests/ missing)\n")
+    elif fail_on_skip:
+        print("=== 2/4 Repo-root guard vectors ===\n-> FAIL (repo-root tests/ missing — fail-closed default; use --installed-copy for installed trees)\n")
         ok_hooks = False
     else:
-        print("=== 2/4 Repo-root guard vectors ===\n-> SKIP (no repo-root tests/ — installed copy, not a source tree)\n")
+        print("=== 2/4 Repo-root guard vectors ===\n-> SKIP (installed copy / --allow-skipped)\n")
         ok_hooks = True
 
     print("=== 3/4 SKILL.md token budget ===")
@@ -236,7 +279,7 @@ def main() -> int:
     print(f"SKILL.md: {skill_bytes} bytes (~{est_tokens} est. tokens), limit {SKILL_MD_MAX_BYTES} bytes")
     print(f"-> {'PASS' if ok_budget else 'FAIL'}\n")
 
-    ok_manifests = verify_manifests(args.require_repo_tests)
+    ok_manifests = verify_manifests(fail_on_skip=fail_on_skip, installed_copy=args.installed_copy)
 
     dist_files = collect_distribution_files()
     print(f"Distribution files inventoried: {len(dist_files)}")

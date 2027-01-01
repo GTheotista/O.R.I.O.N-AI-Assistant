@@ -19,6 +19,8 @@ Obtain explicit authorization according to the host platform and user's policy b
 
 An approved plan does not override platform permissions or additional safety requirements.
 
+**Precedence.** A documented standing user preference (e.g., ordinary Git sync in `references/git-lifecycle.md`) satisfies approval only for the exact actions it names; host permission allowlists never authorize an action (`execution-protocol.md` §Approval chain).
+
 ## Host pre-allowance is not authorization
 
 The host platform's permission settings may already permit whole command classes without a prompt — for example `git checkout *`, `rm -rf`, `Remove-Item -Recurse -Force`, `pip install *`, or arbitrary `python -c` execution. Such an allowlist entry is a **host convenience, not a user authorization for the current task**.
@@ -38,7 +40,7 @@ When the host permission layer denies a command, file access, or tool call:
 3. **Never edit host permission files.** Do not create or modify `settings.json`, `settings.local.json`, or any allowlist/denylist file to unblock an action.
 4. **Offer safe alternatives instead.** State the exact approval or environment change the user would need to grant personally, or fall back to an already-authorized read-only alternative.
 
-Optional deterministic enforcement scripts (for Claude Code `PreToolUse` hooks) live in `scripts/hooks/` as a reference pack. They are never auto-installed into host settings; the user enables them explicitly.
+Optional deterministic enforcement scripts (for Claude Code `PreToolUse` hooks) live in `scripts/hooks/` as a reference pack. They are never auto-installed into host settings; the user enables them explicitly. Note: filename-pattern guards (`guard_secrets.py`) cover known credential names (`.env*`, `.envrc`, SSH keys, `credentials.json`, `client_secret*.json`, `service-account*.json`, `gcloud-service-key.json`, `token.json`, `secret(s).yaml`, `vault.yaml`, `.netrc`, `.pgpass`, `.npmrc`, `.aws/credentials`, `*.pem/*.key/*.p12/*.pfx`) and are defense-in-depth — they cannot guarantee detection of arbitrarily named secret files, so the policy above always applies regardless of filename.
 
 ## Secrets and sensitive data
 

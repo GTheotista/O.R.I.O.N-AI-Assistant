@@ -5,6 +5,8 @@ description: Use when a test, build, pipeline, query, model, or runtime behavior
 
 # Systematic Debugging
 
+Owner agent: `software-engineer` (hand off data/ML anomalies to `data-scientist` / `ml-engineer`).
+
 Establish root cause **before** proposing or applying a patch. Do not retry denied host commands or stack speculative workarounds.
 
 ## 1. Core Procedure

@@ -37,9 +37,32 @@ SECRET_FILE_ONLY_RE = re.compile(
     r"\.envrc"
     r"|\.env(?:\*|\.[A-Za-z0-9._*-]+)?"
     r"|id_rsa|id_ed25519|id_ecdsa"
-    r"|credentials\.json|service[-_]account.*\.json"
-    r"|\.netrc|\.pgpass"
+    r"|credentials\.json|client[-_]secret.*\.json|service[-_]account.*\.json|gcloud[-_]service[-_]key\.json"
+    r"|token\.json|secrets?\.ya?ml|vault\.ya?ml"
+    r"|\.netrc|\.pgpass|\.npmrc"
+    r"|\.aws[\\/]credentials"
+    r"|[^\s\\/:'\"*]*\.(?:pem|key|p12|pfx)"
     r")(?:$|[\\/\s'\"|;&)])",
+    re.I,
+)
+SECRET_GLOB_RE = re.compile(
+    r"(?:^|[\\/])(?:"
+    r"[^\s\\/]*\.env(?:\*|\.[A-Za-z0-9._*-]*)?"
+    r"|[^\s\\/]*settings(?:\.local)?\.json"
+    r"|[^\s\\/]*\.envrc"
+    r"|[^\s\\/]*\.(?:pem|key|p12|pfx)"
+    r"|[^\s\\/]*\.npmrc"
+    r"|[^\s\\/]*credentials\.json"
+    r"|[^\s\\/]*client[-_]secret.*\.json"
+    r"|[^\s\\/]*service[-_]account.*\.json"
+    r"|[^\s\\/]*token\.json"
+    r"|[^\s\\/]*secrets?\.ya?ml"
+    r"|[^\s\\/]*vault\.ya?ml"
+    r")$",
+    re.I,
+)
+HOST_DIR_ONLY_RE = re.compile(
+    r"(?:^|[\\/])\.(?:claude|gemini[\\/]config)[\\/]?$",
     re.I,
 )
 HOST_CONFIG_RE = re.compile(
@@ -107,6 +130,7 @@ def _is_safe_search_command(cmd: str) -> bool:
 
     positionals: list[str] = []
     has_explicit_pattern = False
+    is_recursive = exe == "rg"
     skip_next = False
     after_double_dash = False
     for tok in tokens[1:]:
@@ -123,6 +147,10 @@ def _is_safe_search_command(cmd: str) -> bool:
                 skip_next = True
                 continue
             if tok.startswith("-") and len(tok) > 1:
+                if tok in ("--recursive", "--dereference-recursive"):
+                    is_recursive = True
+                elif tok.startswith("-") and not tok.startswith("--") and ("r" in tok[1:] or "R" in tok[1:]):
+                    is_recursive = True
                 if tok.startswith(("-e", "-f", "--regexp=", "--file=")):
                     has_explicit_pattern = True
                 continue
@@ -132,7 +160,12 @@ def _is_safe_search_command(cmd: str) -> bool:
     if not file_operands:
         return False
     for operand in file_operands:
+        norm = operand.strip().rstrip("/\\") or operand.strip()
         if SECRET_FILE_ONLY_RE.search(operand) or HOST_CONFIG_RE.search(operand) or ENV_DEFAULT_EXPANSION_RE.search(operand):
+            return False
+        if SECRET_GLOB_RE.search(operand) or HOST_DIR_ONLY_RE.search(operand):
+            return False
+        if is_recursive and (norm in (".", "..", "/", "~", "$HOME") or "*" in norm or norm.endswith((".claude", ".gemini"))):
             return False
     return True
 
@@ -146,7 +179,12 @@ def evaluate(payload: dict) -> str | None:
         for candidate in (target, glob_pat):
             if not candidate:
                 continue
-            if SECRET_FILE_ONLY_RE.search(candidate) or HOST_CONFIG_RE.search(candidate):
+            if (
+                SECRET_FILE_ONLY_RE.search(candidate)
+                or HOST_CONFIG_RE.search(candidate)
+                or SECRET_GLOB_RE.search(candidate)
+                or HOST_DIR_ONLY_RE.search(candidate)
+            ):
                 return f"accessing secret/host-config file '{candidate}' via {name} is blocked; inspect metadata or ask the user instead"
         return None
 
@@ -171,6 +209,23 @@ def evaluate(payload: dict) -> str | None:
             if not has_chain and _is_safe_search_command(cmd):
                 return None
             return "command touches a protected secret/credential file outside metadata-only or key-name-only inspection"
+        # E-01: block recursive grep/rg over `.`, `..`, `/`, `~`, or wildcards even when no secret filename appears in cmd.
+        has_chain = any(tok in cmd for tok in CHAIN_TOKENS)
+        if not has_chain:
+            try:
+                toks = shlex.split(cmd, posix=True)
+            except ValueError:
+                toks = []
+            if toks and Path(toks[0]).name.lower() in ("grep", "rg"):
+                if not _is_safe_search_command(cmd):
+                    exe = Path(toks[0]).name.lower()
+                    is_rec = exe == "rg" or any(
+                        t in ("--recursive", "--dereference-recursive")
+                        or (t.startswith("-") and not t.startswith("--") and ("r" in t[1:] or "R" in t[1:]))
+                        for t in toks[1:]
+                    )
+                    if is_rec:
+                        return "recursive grep/rg over broad directory ('.', '..', '/', '~', or wildcard) may expose .env/settings.json values; scope to a specific non-secret path or file"
 
     return None
 

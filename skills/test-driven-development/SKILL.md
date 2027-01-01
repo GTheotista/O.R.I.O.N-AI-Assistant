@@ -5,6 +5,8 @@ description: Use when implementing new or changed software behavior or bug fixes
 
 # Test-Driven Development
 
+Owner agent: `software-engineer` (independent verification by `quality-reviewer`).
+
 1. **Red:** write a minimal failing test capturing the exact required behavior or bug reproduction.
 2. **Verify failure:** run it and confirm it fails **for the expected reason** (not a typo/import error).
 3. **Green:** write the smallest implementation that makes the test pass.

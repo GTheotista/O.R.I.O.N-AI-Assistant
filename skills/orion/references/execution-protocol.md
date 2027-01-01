@@ -10,6 +10,10 @@ Gate A (shared understanding) and Gate B (plan approval) are prerequisites of ex
 
 Satisfying one layer never satisfies another: Gate A does not grant Gate B, and Gate B does not grant Explicit Execution Approval.
 
+**Precedence.** A documented standing user preference (e.g., ordinary Git fetch/fast-forward sync/scoped commit/non-force push in `references/git-lifecycle.md`) satisfies Explicit Execution Approval only for the exact actions it names; host permission allowlists never do.
+
+**Action classes & execution records.** Consequential classes requiring Explicit Execution Approval: deleting/overwriting/bulk-migrating data or files · publishing/deploying/production changes · external sends/records/third-party notifications · material cloud/API/compute spend · access-control/secret/retention/governance changes · exporting/transmitting private or regulated data · pushing/creating remotes · material scope changes. Record Gate A in `templates/task-brief.md` / `templates/interview.md`, Gate B & Explicit Execution Approval in `templates/execution-plan.md` §9, and the execution log inline in the active delivery/plan record (or session artifact) before each step runs.
+
 This section is the **single owner** of the Explicit Execution Approval rule. Other files point here; they do not restate the rule or its action classes.
 
 ## Preconditions

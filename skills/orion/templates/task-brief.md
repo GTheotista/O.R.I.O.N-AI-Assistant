@@ -31,7 +31,7 @@
 > §Status vocabulary. The layer rules are owned by `references/execution-protocol.md` §Approval chain.
 > This template records state; it does not define the rule.
 
-- UUC (understanding): `NOT REQUIRED | PENDING | CONFIRMED`
+- UUC (understanding): `PENDING | CONFIRMED`
 - Gate A (shared understanding): `NOT REQUIRED | PENDING | CONFIRMED | REVISE`
 - Gate B (execution plan approval): `NOT REQUIRED | PENDING | APPROVED | REVISION_REQUIRED`
 - Explicit Execution Approval (action-level): `NOT REQUIRED | NOT REQUESTED | PENDING | GRANTED | REFUSED`

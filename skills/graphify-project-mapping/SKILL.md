@@ -5,6 +5,8 @@ description: Use when answering architecture, dependency, symbol, data-flow, or 
 
 # Graphify Project Mapping
 
+Owner agent: `software-engineer` (hand off architecture decisions to `orion-orchestrator`).
+
 Graphify is an optional external project-mapping tool; this skill is an instruction set,
 not the executable. Verify installation before use.
 

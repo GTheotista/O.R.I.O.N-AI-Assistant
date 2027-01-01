@@ -21,7 +21,7 @@ costs, and how results are reused across calls.
 |---|---|
 | Context-window token reduction, retrieval granularity, prompt compaction | `context-and-token-budget`; `orion/references/token-optimization.md` |
 | Prompt/RAG design, chunking, grounding, golden-set harness | `ai-rag-and-eval` |
-| Agent graph design, tool schemas, MCP servers, SDK setup | `ai-agent-and-mcp` (+ `references/google-adk.md`) |
+| Agent graph design, tool schemas, MCP servers, SDK setup | `ai-agent-and-mcp` (+ `ai-agent-and-mcp/references/google-adk.md`) |
 
 Admission test: every technique must **remove a provider request**, **avoid billable input on a
 cache miss**, or **lower per-request price**.

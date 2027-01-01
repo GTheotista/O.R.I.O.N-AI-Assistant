@@ -2,6 +2,25 @@
 
 All notable changes to **ORION** are documented in this file.
 
+## [2.2.0] — 2027-01-01 — *"Hardened & Verified"*
+
+### Security & Hardening (Audit Parts B & E)
+- **`guard_secrets.py` & `orion_ag_guard.py` (E-01, E-04, E-06, S-04):** blocked recursive `grep -r` / `rg` over broad directories (`.`, `..`, `/`, `~`, wildcards); normalized leading `glob` wildcards (`*.env`, `*settings.json`) and bare host-dir reads (`.claude`, `.gemini/config`); expanded credential-file coverage (`.npmrc`, `.aws/credentials`, `token.json`, `secret(s).yaml`, `vault.yaml`, `client_secret*.json`, `gcloud-service-key.json`, `*.pem/*.key/*.p12/*.pfx`).
+- **`guard_allowlist_tamper.py` & `orion_ag_guard.py` (E-03):** switched to a write-intent predicate covering `perl -pi`, `sed --in-place`, `ruby -pi`, `os.replace`, `shutil.copy`, `ln -sf`, and `open(..., 'wb'|'w+')` against host settings files.
+- **`guard_destructive_git.py` & `orion_ag_guard.py` (E-05):** added token-based shell segment splitting (`;`, `&&`, `||`, `|`, newlines) plus wildcard `git add ./*` and broad `checkout`/`restore` targeting `.`/`./`/`..`/`../`.
+- **`extract_documents.py --strict` (E-08):** records `missing_paths` in `manifest.json` and exits `1` when any input path is missing under `--strict`.
+- **Fail-closed release verifier (`verify-release.py`, E-02, E-07):** fails closed by default when `tests/` or pinned SHA-256 manifests are missing or execute `0` tests; adds `--installed-copy` (verifies installed hook files while skipping source-tree-only `integrations/*`) and opt-in `--allow-skipped`; preserves CRLF→LF hash normalization (`567f392`).
+
+### Fixed & Aligned (Audit Parts A, B, C, D & F1–F3 Sync)
+- **Synced local audit fixes & evidence:** brought 11 agent fixes (`D-01`, `D-02`, `D-03`, `D-06`), `agent-delegation-contract.md` roster/exemption (`D-01`, `D-07`), and `eval-logs/A..O.json` + `CT-01..05.json` into the repo (encoded 2 stray CJK quotation tokens in `behavioral-test-plan.md` as Unicode codepoints).
+- **Agent & self-check contracts:** added canonical-list verification clause (`D-13`) and 9-element `Agent report` pointer (`D-04`) to all 11 agents; added `agents.gate_block_uniform` (`D-05`), `agents.no_hardcoded_stale_version` (`D-03`), and `PARTIAL` artifact checks (`A-06`) to `orion-selfcheck.py`.
+- **Core protocol & skill docs:** removed `UUC = NOT REQUIRED` from `task-brief.md` (`B-01`); added standing-preference precedence & reconciled action classes in `execution-protocol.md` and `permission-security.md` (`B-02`, `S-01`, `S-04`); added UUC repeat-limit fail-safe in `SKILL.md` (`U-03`); fixed path references in `writing-skills` (`C-05`) and `llm-request-efficiency` (`C-06`); normalized Evidence labels in `project-document-intelligence` (`C-03`); added `Owner agent:` lines to ownerless skills (`D-08`).
+- **Unified docs & installers at `v2.2.0`:** aligned `README.md`, `readme-add-on.md`, `CLAUDE.md`, `AGENTS.md`, `integrations/antigravity/{plugin.json,README.md,rules/AGENTS.md}`, `setup.ps1`, `setup.sh`, and `skills/orion/references/roadmap.md` to exact disk inventory (**27 skills, 11 agents, 57 scenarios: 12 `VERIFIED` · 18 `PARTIAL` · 0 `FAIL` · 2 `INVALID` · 25 `NOT RUN`**).
+
+### Deferred
+- Behavioural scenarios Part F4–F12 deferred per user request (25 `NOT RUN` remain honestly marked).
+- Incremental comparison against 10 external reference systems (`new system upgrade.md`) deferred.
+
 ## [2.1.0] — 2026-12-30 — *"Hardened & Multi-Target"*
 
 ### Added

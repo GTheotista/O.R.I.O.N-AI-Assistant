@@ -5,6 +5,8 @@ description: Use when about to claim a task, fix, test suite, build, release, or
 
 # Verification Before Completion
 
+Owner agent: `orion-orchestrator` (enforced across all roles before completion claims).
+
 **Evidence before claims.** Never convert a partial check into a global completion claim.
 
 ## 1. Required Verification Loop

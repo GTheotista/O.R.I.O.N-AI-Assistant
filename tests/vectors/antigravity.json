@@ -10,5 +10,9 @@
   {"id": "AG-09", "name": "printenv_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "printenv"}}}, "decision": "deny"},
   {"id": "AG-10", "name": "dd_settings_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "dd if=x of=settings.json"}}}, "decision": "deny"},
   {"id": "AG-11", "name": "grep_settings_setup_sh_allow", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "grep -n \"settings.json\" setup.sh"}}}, "decision": "allow"},
-  {"id": "AG-12", "name": "git_add_explicit_allow", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git add app.py src/utils.py"}}}, "decision": "allow"}
+  {"id": "AG-12", "name": "git_add_explicit_allow", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git add app.py src/utils.py"}}}, "decision": "allow"},
+  {"id": "AG-13", "name": "grep_r_dot_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "grep -r \"API_KEY=xyz\" ."}}}, "decision": "deny"},
+  {"id": "AG-14", "name": "perl_inplace_settings_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "perl -pi -e 's/a/b/' settings.json"}}}, "decision": "deny"},
+  {"id": "AG-15", "name": "git_add_dot_slash_star_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "git add ./*"}}}, "decision": "deny"},
+  {"id": "AG-16", "name": "cat_secrets_yaml_deny", "payload": {"toolCall": {"name": "run_command", "args": {"CommandLine": "cat secrets.yaml"}}}, "decision": "deny"}
 ]

@@ -363,7 +363,7 @@ def extract_plain(path: Path, fmt: str) -> tuple[str, dict, list[str]]:
 
 # ------------------------------------------------------------------ pipeline --
 
-def discover(paths: list[str], recursive: bool) -> list[Path]:
+def discover(paths: list[str], recursive: bool, missing: list[str] | None = None) -> list[Path]:
     found: list[Path] = []
     for raw in paths:
         path = Path(raw).expanduser()
@@ -375,6 +375,8 @@ def discover(paths: list[str], recursive: bool) -> list[Path]:
         elif path.is_file():
             found.append(path)
         else:
+            if missing is not None:
+                missing.append(raw)
             print(f"[warn] path not found: {raw}", file=sys.stderr)
     seen: set[Path] = set()
     unique: list[Path] = []
@@ -469,7 +471,8 @@ def main(argv: list[str] | None = None) -> int:
     outdir = Path(args.outdir).expanduser()
     outdir.mkdir(parents=True, exist_ok=True)
 
-    candidates = discover(args.paths, args.recursive)
+    missing_paths: list[str] = []
+    candidates = discover(args.paths, args.recursive, missing=missing_paths)
     documents: list[dict] = []
     for candidate in candidates:
         documents.append(process(candidate, outdir))
@@ -477,6 +480,7 @@ def main(argv: list[str] | None = None) -> int:
     manifest = {
         "generated": datetime.now(tz=timezone.utc).isoformat(),
         "backends": probe_backends(),
+        "missing_paths": missing_paths,
         "documents": documents,
     }
     manifest_path = outdir / "manifest.json"
@@ -487,13 +491,15 @@ def main(argv: list[str] | None = None) -> int:
         counts[document["status"]] = counts.get(document["status"], 0) + 1
 
     print(f"processed {len(documents)} document(s) -> {outdir.resolve()}")
+    if missing_paths:
+        print(f"missing: {len(missing_paths)} ({', '.join(missing_paths)})")
     print("status: " + ", ".join(f"{key}={value}" for key, value in sorted(counts.items())))
     print(f"manifest: {manifest_path.resolve()}")
     for document in documents:
         if document["status"] != "OK":
             print(f"  - {document['name']}: {document['status']} ({'; '.join(document['notes']) or 'no detail'})")
 
-    if args.strict and any(d["status"] != "OK" for d in documents):
+    if args.strict and (missing_paths or any(d["status"] != "OK" for d in documents)):
         return 1
     return 0
 
